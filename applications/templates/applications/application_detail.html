@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ app.company.name }}{% endblock %}
+{% block page_title %}{{ app.company.name }}{% endblock %}
+{% block page_subtitle %}{{ app.role_title }}{% endblock %}
+{% block content %}
+<div class="m3-card mb-3">
+  <div class="m3-detail-head">
+    <div class="d-flex align-items-center gap-3">
+      <span class="m3-chip m3-chip-{{ chip }}">{{ app.get_status_display }}</span>
+      <form method="post" action="{% url 'application_status' app.pk %}" class="d-flex gap-2">
+        {% csrf_token %}
+        <select name="status" class="m3-chip-select" aria-label="Change status">
+          {% for value, label in statuses %}<option value="{{ value }}"{% if value == app.status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Update</button>
+      </form>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="{% url 'application_edit' app.pk %}">Edit</a>
+      <form method="post" action="{% url 'application_delete' app.pk %}" onsubmit="return confirm('Delete this application and its history?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if follow_up %}
+<div class="m3-card mb-3">
+  <h2 class="m3-h">Set a follow-up reminder?</h2>
+  <form method="post" action="/reminders/new/" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <input type="hidden" name="application" value="{{ app.pk }}">
+    <input type="hidden" name="next" value="{% url 'application_detail' app.pk %}">
+    <div class="col-md-6"><label class="form-label" for="fu-title">Title</label><input id="fu-title" name="title" class="form-control" value="{{ follow_up.title }}"></div>
+    <div class="col-md-4"><label class="form-label" for="fu-due">Due</label><input id="fu-due" type="datetime-local" name="due_at" class="form-control" value="{{ follow_up.due_at }}"></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Add reminder</button></div>
+  </form>
+</div>
+{% endif %}
+
+<div class="m3-card mb-3">
+  <h2 class="m3-h">Details</h2>
+  <dl class="m3-dl">
+    <dt>Source</dt><dd>{{ app.get_source_display }}</dd>
+    <dt>Applied on</dt><dd>{{ app.date_applied|date:"j M Y"|default:"—" }}</dd>
+    <dt>Priority</dt><dd>{{ app.get_priority_display }}</dd>
+    <dt>Location</dt><dd>{{ app.location|default:"—" }}</dd>
+    <dt>Work mode</dt><dd>{{ app.get_work_mode_display|default:"—" }}</dd>
+    <dt>Salary range</dt><dd>{{ app.salary_range|default:"—" }}</dd>
+    <dt>Resume</dt><dd>{{ app.resume|default:"—" }}</dd>
+    <dt>Notes</dt><dd>{{ app.notes|linebreaksbr|default:"—" }}</dd>
+  </dl>
+</div>
+
+<div class="m3-card mb-3"><h2 class="m3-h">Timeline</h2>{% include "applications/partials/timeline.html" %}</div>
+<div class="m3-card mb-3"><h2 class="m3-h">Interviews</h2>{% include "applications/partials/interviews.html" %}</div>
+<div class="m3-card mb-3"><h2 class="m3-h">Reminders</h2>{% include "applications/partials/reminders.html" %}</div>
+<div class="m3-card mb-3"><h2 class="m3-h">Contacts</h2>{% include "applications/partials/contacts.html" %}</div>
+<div class="m3-card mb-3"><h2 class="m3-h">Offer</h2>{% include "applications/partials/offer.html" %}</div>
+{% endblock %}

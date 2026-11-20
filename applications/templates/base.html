@@ -37,6 +37,11 @@
         </form>
       </div>
     </header>
+    {% if messages %}
+    <div class="m3-messages" role="status">
+      {% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} py-2 mb-2">{{ message }}</div>{% endfor %}
+    </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </div>
@@ -52,11 +57,11 @@
       <div class="modal-body">
         <div class="mb-3">
           <label for="qa-company" class="form-label">Company</label>
-          <input id="qa-company" name="company" class="form-control" required>
+          <input id="qa-company" name="company_name" class="form-control" required>
         </div>
         <div class="mb-3">
           <label for="qa-role" class="form-label">Role</label>
-          <input id="qa-role" name="role" class="form-control" required>
+          <input id="qa-role" name="role_title" class="form-control" required>
         </div>
       </div>
       <div class="modal-footer border-0">

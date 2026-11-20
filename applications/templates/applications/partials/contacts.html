@@ -1,0 +1,2 @@
+{# Task 11 fills this section. Read-only list for now. #}
+{% for c in contacts %}<div>{{ c.name }} · {{ c.get_role_display }}</div>{% empty %}<div class="text-secondary">No contacts linked.</div>{% endfor %}

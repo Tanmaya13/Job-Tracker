@@ -1,0 +1,2 @@
+{# Task 11 fills this section (add/edit forms). Read-only list for now. #}
+{% for i in interviews %}<div>{{ i.round_name }} · {{ i.scheduled_at|date:"j M Y, H:i" }} · {{ i.get_outcome_display }}</div>{% empty %}<div class="text-secondary">No interviews yet.</div>{% endfor %}

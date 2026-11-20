@@ -1,0 +1,2 @@
+{# Task 11 fills this section. Read-only list for now. #}
+{% for r in reminders %}<div>{{ r.title }} · {{ r.due_at|date:"j M Y, H:i" }}{% if r.done %} (done){% endif %}</div>{% empty %}<div class="text-secondary">No reminders.</div>{% endfor %}
