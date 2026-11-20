@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from .constants import DEFAULT_NOTICE_DAYS
@@ -143,7 +144,9 @@ class Interview(models.Model):
     mode = models.CharField(max_length=10, choices=Mode.choices, default=Mode.VIDEO)
     interviewers = models.CharField(max_length=300, blank=True)
     questions = models.TextField(blank=True)
-    self_rating = models.PositiveSmallIntegerField(null=True, blank=True)
+    self_rating = models.PositiveSmallIntegerField(
+        null=True, blank=True, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
     outcome = models.CharField(max_length=10, choices=Outcome.choices, default=Outcome.PENDING)
     notes = models.TextField(blank=True)
 
