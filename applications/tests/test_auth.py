@@ -25,15 +25,44 @@ def test_login_and_denied_pages_are_public(client):
     assert client.get("/accounts/denied/").status_code == 200
 
 
-@pytest.mark.django_db
-def test_adapter_blocks_unlisted_email(rf, settings):
-    from allauth.core.exceptions import ImmediateHttpResponse
+def _login(*addresses):
+    """Minimal stand-in for SocialLogin; addresses are (email, verified) pairs."""
+    addrs = [type("A", (), {"email": e, "verified": v})() for e, v in addresses]
+    return type("Login", (), {"email_addresses": addrs})()
+
+
+@pytest.fixture
+def adapter(settings):
     from applications.auth import AllowListSocialAccountAdapter
     settings.JOBTRACKER_ALLOWED_EMAILS = "owner@gmail.com"
+    return AllowListSocialAccountAdapter()
 
-    class Login:  # minimal stand-in for SocialLogin
-        user = type("U", (), {"email": "intruder@gmail.com"})()
-        email_addresses = []
 
+def test_adapter_blocks_unlisted_email(rf, adapter):
+    from allauth.core.exceptions import ImmediateHttpResponse
+    login = _login(("intruder@gmail.com", True))
     with pytest.raises(ImmediateHttpResponse):
-        AllowListSocialAccountAdapter().pre_social_login(rf.get("/"), Login())
+        adapter.pre_social_login(rf.get("/"), login)
+    assert not adapter.is_open_for_signup(rf.get("/"), login)
+
+
+def test_adapter_allows_verified_listed_email(rf, adapter):
+    login = _login(("Owner@Gmail.com", True))
+    adapter.pre_social_login(rf.get("/"), login)  # must not raise
+    assert adapter.is_open_for_signup(rf.get("/"), login)
+
+
+def test_adapter_blocks_unverified_listed_email(rf, adapter):
+    from allauth.core.exceptions import ImmediateHttpResponse
+    login = _login(("owner@gmail.com", False))
+    with pytest.raises(ImmediateHttpResponse):
+        adapter.pre_social_login(rf.get("/"), login)
+    assert not adapter.is_open_for_signup(rf.get("/"), login)
+
+
+def test_adapter_blocks_when_no_addresses(rf, adapter):
+    from allauth.core.exceptions import ImmediateHttpResponse
+    login = _login()
+    with pytest.raises(ImmediateHttpResponse):
+        adapter.pre_social_login(rf.get("/"), login)
+    assert not adapter.is_open_for_signup(rf.get("/"), login)

@@ -12,22 +12,19 @@ def is_email_allowed(email, allow_list):
     return email.strip().lower() in allowed
 
 
-def _login_email(sociallogin):
-    email = getattr(sociallogin.user, "email", None)
-    if not email and sociallogin.email_addresses:
-        email = sociallogin.email_addresses[0].email
-    return email
+def _has_allowed_verified_email(sociallogin):
+    """True if Google reports a verified address that is on the allow list."""
+    return any(
+        address.verified
+        and is_email_allowed(address.email, settings.JOBTRACKER_ALLOWED_EMAILS)
+        for address in sociallogin.email_addresses
+    )
 
 
 class AllowListSocialAccountAdapter(DefaultSocialAccountAdapter):
-    def _allowed(self, sociallogin):
-        return is_email_allowed(
-            _login_email(sociallogin), settings.JOBTRACKER_ALLOWED_EMAILS
-        )
-
     def pre_social_login(self, request, sociallogin):
-        if not self._allowed(sociallogin):
+        if not _has_allowed_verified_email(sociallogin):
             raise ImmediateHttpResponse(redirect("access_denied"))
 
     def is_open_for_signup(self, request, sociallogin):
-        return self._allowed(sociallogin)
+        return _has_allowed_verified_email(sociallogin)
