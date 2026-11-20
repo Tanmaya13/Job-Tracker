@@ -90,8 +90,8 @@ application. You can correct a timeline date if you log a change late.
 
 ### 2.4 Board
 - A column per stage (Wishlist to Offer). Each card shows the company, role,
-  source, days in the current stage, and a "HIGH" tag for priority
-  applications.
+  source and days in the current stage, plus a "HIGH" tag on priority
+  applications (the days always show alongside it).
 - **Drag a card to another column to change its status.**
 - When you move an application to *Applied*, a snackbar at the bottom offers
   "Add follow-up reminder in 10 days?". Choose Add to create the reminder.
@@ -107,8 +107,13 @@ application. You can correct a timeline date if you log a change late.
 ### 2.6 Adding an application
 - **Quick add:** the "+" button on every page. You need only a company and a
   role, and the status defaults to *Applied* with today's date.
-- Moving an application to *Applied* from its detail page also offers a
-  pre-filled follow-up reminder.
+- Quick add, or the full form with status *Applied* and a date applied of
+  today, opens the application with a pre-filled follow-up reminder offer.
+  Moving an application to *Applied* from its detail page offers the same.
+  Backfilled applications (an earlier date) do not.
+- A date applied in the future is rejected. If you move an application past
+  *Applied* without ever having applied (for example Wishlist straight to
+  Screening), the date applied is filled in with that day.
 - **Full form:** job link, source, date applied, location, work mode
   (onsite / hybrid / remote), salary range, the resume version you sent,
   priority and notes.
@@ -132,7 +137,8 @@ Everything about one application in one place:
 
 ### 2.8 Reminders
 - Create a reminder with a title and a due date and time, optionally linked to
-  an application.
+  an application. The Reminders page has an "Add a reminder" form for
+  reminders not tied to any application.
 - The Reminders page groups them as Overdue, Upcoming and Done, and you tick
   them off when done.
 - The navigation rail shows a red badge with the number of overdue reminders.
@@ -154,7 +160,7 @@ Everything about one application in one place:
 
 ### 2.11 My hunt settings
 - Job-hunt start date, resignation date, notice period length (default 90
-  days), and an optional exact last working day.
+  days, minimum 1 day), and an optional exact last working day.
 - **Resumes:** upload each resume version (PDF / DOC / DOCX) with a label such
   as "Backend v3", then choose which version you sent with each application.
   Click a resume's name to download it; the link needs you to be signed in and
