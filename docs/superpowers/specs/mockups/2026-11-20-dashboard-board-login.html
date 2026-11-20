@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobs Tracker mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Flex:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#3559A8; --on-primary:#fff; --primary-container:#D9E2FF; --on-primary-container:#001945;
+  --secondary-container:#DCE2F9; --tertiary:#705574; --tertiary-container:#FAD8FD;
+  --surface:#FAF9FD; --surface-c-low:#F4F3F8; --surface-c:#EEEDF2; --surface-c-high:#E8E7EC;
+  --on-surface:#1A1B20; --on-surface-var:#45464F; --outline:#C5C6D0;
+  --error:#BA1A1A; --error-container:#FFDAD6; --success:#2E7D4F; --success-container:#C8F0D4;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Roboto,system-ui,sans-serif;background:#E9E8EE;color:var(--on-surface)}
+.note{max-width:1280px;margin:16px auto 0;padding:0 16px;font-size:14px;color:var(--on-surface-var)}
+.note b{color:var(--on-surface)}
+.frame{max-width:1280px;margin:12px auto 32px;background:var(--surface);border-radius:24px;overflow:hidden;display:flex;min-height:820px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* Navigation rail */
+.rail{width:88px;background:var(--surface-c-low);display:flex;flex-direction:column;align-items:center;padding:20px 0;gap:14px}
+.fab{width:56px;height:56px;border-radius:16px;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;font-size:28px;margin-bottom:12px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--on-surface-var);text-decoration:none}
+.rail .ic{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;font-size:18px}
+.rail a.on .ic{background:var(--secondary-container);color:var(--on-primary-container)}
+.rail a.on{color:var(--on-surface)}
+.badge{position:relative}.badge::after{content:"3";position:absolute;top:-2px;right:8px;background:var(--error);color:#fff;font-size:10px;border-radius:8px;padding:0 5px;line-height:15px}
+/* main */
+main{flex:1;padding:24px 28px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.top h1{font-family:"Roboto Flex",Roboto;font-weight:400;font-size:30px;margin:0}
+.top .sub{color:var(--on-surface-var);font-size:14px;margin-top:2px}
+.search{background:var(--surface-c-high);border-radius:28px;padding:12px 20px;width:300px;color:var(--on-surface-var);font-size:14px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--tertiary);color:#fff;display:grid;place-items:center;font-weight:500;margin-left:12px}
+.row{display:grid;gap:16px;margin-bottom:16px}
+.hero{grid-template-columns:repeat(3,1fr)}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.charts{grid-template-columns:2fr 1fr}
+.charts2{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--surface-c-low);border-radius:16px;padding:20px}
+.card.filled{background:var(--primary-container);color:var(--on-primary-container)}
+.card.tonal{background:var(--tertiary-container);color:#29132E}
+.card.elev{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 1px 3px 1px rgba(0,0,0,.05)}
+.lbl{font-size:12px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;opacity:.8}
+.big{font-family:"Roboto Flex",Roboto;font-size:44px;line-height:1.1;margin:8px 0 4px}
+.big small{font-size:18px;opacity:.8}
+.meta{font-size:13px;opacity:.85}
+.bar{height:8px;border-radius:4px;background:rgba(0,0,0,.08);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tertiary);border-radius:4px}
+.kpi .v{font-size:28px;margin:6px 0 2px}
+.chip{display:inline-block;font-size:12px;padding:2px 10px;border-radius:8px;font-weight:500}
+.up{background:var(--success-container);color:var(--success)} .down{background:var(--error-container);color:var(--error)}
+h3{margin:0 0 12px;font-size:16px;font-weight:500}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%}
+.item .r{margin-left:auto;font-size:12px;color:var(--on-surface-var)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--on-surface-var);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+svg text{font-family:Roboto;font-size:11px;fill:#45464F}
+/* Board */
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.col{background:var(--surface-c);border-radius:16px;padding:12px;min-height:260px}
+.col h4{margin:0 0 10px;font-size:13px;font-weight:500;display:flex;justify-content:space-between}
+.col h4 em{font-style:normal;background:#fff;border-radius:8px;padding:0 8px}
+.jc{background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.jc b{display:block;font-weight:500}.jc .m{color:var(--on-surface-var);font-size:12px;margin-top:4px;display:flex;justify-content:space-between}
+.pri{font-size:10px;padding:1px 6px;border-radius:6px;background:var(--error-container);color:var(--error)}
+/* login */
+.login{display:grid;place-items:center;min-height:420px;background:linear-gradient(135deg,#D9E2FF,#FAD8FD)}
+.lcard{background:#fff;border-radius:28px;padding:40px 48px;text-align:center;width:380px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.gbtn{margin-top:24px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--outline);border-radius:20px;padding:10px 20px;font-weight:500;font-size:14px}
+</style>
+</head>
+<body>
+
+<p class="note"><b>Mockup 1 of 3: Dashboard.</b> This uses Material 3 styling: a navigation rail, tonal cards, rounded shapes and Roboto. The three large cards at the top are the new job-hunt, last working day and notice-period counters. The numbers are sample data.</p>
+<div class="frame">
+  <nav class="rail">
+    <div class="fab">+</div>
+    <a class="on" href="#"><span class="ic">▦</span>Dashboard</a>
+    <a href="#"><span class="ic">☰</span>Board</a>
+    <a href="#"><span class="ic">≡</span>List</a>
+    <a href="#"><span class="ic">☺</span>Contacts</a>
+    <a href="#"><span class="ic">₹</span>Offers</a>
+    <a class="badge" href="#"><span class="ic">⏰</span>Reminders</a>
+  </nav>
+  <main>
+    <div class="top">
+      <div><h1>Good morning, Tanmaya</h1><div class="sub">Friday, 20 Nov 2026 · 3 follow-ups due today</div></div>
+      <div style="display:flex;align-items:center"><div class="search">🔍 Search companies, roles…</div><div class="avatar">T</div></div>
+    </div>
+
+    <div class="row hero">
+      <div class="card filled">
+        <div class="lbl">Days since job hunt</div>
+        <div class="big">47 <small>days</small></div>
+        <div class="meta">Started 4 Oct 2026 · 52 applications</div>
+      </div>
+      <div class="card elev">
+        <div class="lbl">Last working day</div>
+        <div class="big" style="font-size:36px">15 Jan 2027</div>
+        <div class="meta">Resigned 17 Oct 2026 · 90-day notice</div>
+      </div>
+      <div class="card tonal">
+        <div class="lbl">Notice period remaining</div>
+        <div class="big">56 <small>of 90 days</small></div>
+        <div class="meta">40 working days</div>
+        <div class="bar"><i style="width:38%"></i></div>
+      </div>
+    </div>
+
+    <div class="row kpis">
+      <div class="card kpi"><div class="lbl">Active applications</div><div class="v">23</div><span class="chip up">▲ 5 this week</span></div>
+      <div class="card kpi"><div class="lbl">Interviews this week</div><div class="v">4</div><span class="chip up">▲ 2</span></div>
+      <div class="card kpi"><div class="lbl">Response rate</div><div class="v">42%</div><span class="chip up">▲ 6 pts</span></div>
+      <div class="card kpi"><div class="lbl">Offers</div><div class="v">2</div><span class="chip down">Decision in 6 days</span></div>
+    </div>
+
+    <div class="row charts">
+      <div class="card elev">
+        <h3>Applications per week</h3>
+        <svg viewBox="0 0 560 200" width="100%">
+          <line x1="30" y1="170" x2="550" y2="170" stroke="#C5C6D0"/>
+          <line x1="30" y1="110" x2="550" y2="110" stroke="#EEEDF2"/><line x1="30" y1="50" x2="550" y2="50" stroke="#EEEDF2"/>
+          <text x="10" y="174">0</text><text x="6" y="114">5</text><text x="2" y="54">10</text>
+          <g fill="#3559A8">
+            <rect x="50"  y="110" width="44" height="60" rx="6"/><rect x="120" y="74" width="44" height="96" rx="6"/>
+            <rect x="190" y="98" width="44" height="72" rx="6"/><rect x="260" y="50" width="44" height="120" rx="6"/>
+            <rect x="330" y="86" width="44" height="84" rx="6"/><rect x="400" y="62" width="44" height="108" rx="6"/>
+            <rect x="470" y="122" width="44" height="48" rx="6" fill="#AEC6FF"/>
+          </g>
+          <polyline fill="none" stroke="#705574" stroke-width="2.5" points="72,150 142,130 212,140 282,110 352,118 422,104 492,130"/>
+          <g><text x="60" y="188">W1</text><text x="130" y="188">W2</text><text x="200" y="188">W3</text><text x="270" y="188">W4</text><text x="340" y="188">W5</text><text x="410" y="188">W6</text><text x="470" y="188">This wk</text></g>
+        </svg>
+        <div class="legend"><span style="--c:#3559A8">Applied</span><span style="--c:#705574">Responses received</span></div>
+      </div>
+      <div class="card elev">
+        <h3>Pipeline funnel</h3>
+        <svg viewBox="0 0 260 200" width="100%">
+          <g font-size="11">
+            <rect x="0" y="6"   width="250" height="28" rx="8" fill="#3559A8"/><text x="10" y="25" style="fill:#fff">Applied · 52</text>
+            <rect x="0" y="44"  width="150" height="28" rx="8" fill="#4E72C2"/><text x="10" y="63" style="fill:#fff">Screening · 22</text>
+            <rect x="0" y="82"  width="90"  height="28" rx="8" fill="#7D9BE0"/><text x="98" y="101">Technical · 11</text>
+            <rect x="0" y="120" width="44"  height="28" rx="8" fill="#AEC6FF"/><text x="52" y="139">HR / Final · 5</text>
+            <rect x="0" y="158" width="20"  height="28" rx="8" fill="#D9E2FF"/><text x="28" y="177">Offer · 2</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="row charts2">
+      <div class="card elev">
+        <h3>Callback rate by source</h3>
+        <svg viewBox="0 0 260 150" width="100%">
+          <g font-size="11">
+            <text x="0" y="20">Referral</text><rect x="80" y="8" width="150" height="16" rx="5" fill="#3559A8"/><text x="234" y="20">71%</text>
+            <text x="0" y="50">Recruiter</text><rect x="80" y="38" width="105" height="16" rx="5" fill="#3559A8"/><text x="189" y="50">50%</text>
+            <text x="0" y="80">LinkedIn</text><rect x="80" y="68" width="55" height="16" rx="5" fill="#3559A8"/><text x="139" y="80">26%</text>
+            <text x="0" y="110">Naukri</text><rect x="80" y="98" width="38" height="16" rx="5" fill="#3559A8"/><text x="122" y="110">18%</text>
+            <text x="0" y="140">Careers pg</text><rect x="80" y="128" width="25" height="16" rx="5" fill="#3559A8"/><text x="109" y="140">12%</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card elev">
+        <h3>Where things stand</h3>
+        <svg viewBox="0 0 260 150" width="100%">
+          <g transform="translate(70,75)" fill="none" stroke-width="22">
+            <circle r="50" stroke="#3559A8" stroke-dasharray="138 314"/>
+            <circle r="50" stroke="#705574" stroke-dasharray="66 314" stroke-dashoffset="-140"/>
+            <circle r="50" stroke="#BA1A1A" stroke-dasharray="66 314" stroke-dashoffset="-208"/>
+            <circle r="50" stroke="#9A9AA6" stroke-dasharray="38 314" stroke-dashoffset="-276"/>
+          </g>
+          <text x="58" y="80" style="font-size:18px;fill:#1A1B20">52</text>
+          <g font-size="11"><text x="150" y="40">● In progress 23</text><text x="150" y="65">● Interviewing 11</text><text x="150" y="90">● Rejected 11</text><text x="150" y="115">● Ghosted 7</text></g>
+        </svg>
+      </div>
+      <div class="card">
+        <h3>Today</h3>
+        <div class="list">
+          <div class="item"><span class="dot" style="background:#BA1A1A"></span>Follow up · Zeta Systems<span class="r">overdue 2d</span></div>
+          <div class="item"><span class="dot" style="background:#3559A8"></span>Tech round 2 · Acme Cloud<span class="r">3:00 PM</span></div>
+          <div class="item"><span class="dot" style="background:#705574"></span>Send docs · Northwind HR<span class="r">today</span></div>
+          <div class="item"><span class="dot" style="background:#9A9AA6"></span>Quiet 12 days · Globex<span class="r">nudge?</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<p class="note"><b>Mockup 2 of 3: Board.</b> You drag a card to another column to change its status. Each card shows days in the current stage, and a red tag marks high priority.</p>
+<div class="frame" style="min-height:auto">
+  <main>
+    <div class="top"><div><h1>Board</h1><div class="sub">23 active · Rejected / Withdrawn / Ghosted hidden</div></div><div class="search">Filter by source, priority…</div></div>
+    <div class="board">
+      <div class="col"><h4>Wishlist <em>4</em></h4><div class="jc"><b>Initech</b>Senior Backend Eng<div class="m"><span>LinkedIn</span><span>—</span></div></div><div class="jc"><b>Hooli</b>SDE-3<div class="m"><span>Referral</span><span class="pri">HIGH</span></div></div></div>
+      <div class="col"><h4>Applied <em>8</em></h4><div class="jc"><b>Globex</b>Full-stack Dev<div class="m"><span>Naukri</span><span>12d</span></div></div><div class="jc"><b>Umbrella</b>Python Dev<div class="m"><span>Careers</span><span>4d</span></div></div></div>
+      <div class="col"><h4>Screening <em>5</em></h4><div class="jc"><b>Zeta Systems</b>SDE-2<div class="m"><span>Recruiter</span><span>9d</span></div></div></div>
+      <div class="col"><h4>Technical <em>4</em></h4><div class="jc"><b>Acme Cloud</b>Backend Eng II<div class="m"><span>Referral</span><span class="pri">HIGH</span></div></div></div>
+      <div class="col"><h4>HR / Final <em>1</em></h4><div class="jc"><b>Northwind</b>Lead Dev<div class="m"><span>LinkedIn</span><span>2d</span></div></div></div>
+      <div class="col"><h4>Offer <em>2</em></h4><div class="jc"><b>Contoso</b>SDE-2 · ₹28L<div class="m"><span>Deadline</span><span>26 Nov</span></div></div></div>
+    </div>
+  </main>
+</div>
+
+<p class="note"><b>Mockup 3 of 3: Sign-in.</b> You sign in with Google. Only your own Gmail address is allowed in, and anyone else is turned away.</p>
+<div class="frame" style="min-height:auto">
+  <div class="login" style="flex:1">
+    <div class="lcard">
+      <div style="font-size:36px">💼</div>
+      <h2 style="font-weight:400;margin:8px 0 4px">Jobs Tracker</h2>
+      <div style="color:#45464F;font-size:14px">Your private job-switch command centre</div>
+      <div class="gbtn"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
