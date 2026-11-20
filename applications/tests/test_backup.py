@@ -134,3 +134,93 @@ def test_download_endpoint(client, owner):
     assert r["Content-Type"] == "application/zip"
     assert r["Content-Disposition"].startswith('attachment; filename="jobs-tracker-backup-')
     assert zipfile.ZipFile(io.BytesIO(r.content)).namelist()[0] == "data.json"
+
+
+def test_restore_rejects_foreign_app_rows(tmp_path):
+    from django.contrib.auth import get_user_model
+
+    z = tmp_path / "evil.zip"
+    payload = '[{"model": "auth.user", "pk": 1, "fields": {"username": "x", "password": "p", "is_superuser": true}}]'
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("data.json", payload)
+    with pytest.raises(RestoreRefused):
+        restore_backup(z)
+    assert not get_user_model().objects.filter(username="x").exists()
+
+
+@pytest.mark.parametrize("payload", ["{not json", '{"model": "applications.company"}', '["applications.company"]'])
+def test_restore_rejects_malformed_data_json(tmp_path, payload):
+    z = tmp_path / "bad.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("data.json", payload)
+    with pytest.raises(RestoreRefused):
+        restore_backup(z)
+
+
+def test_restore_rejects_duplicate_media_targets(tmp_path):
+    z = tmp_path / "dup.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("data.json", "[]")
+        f.writestr("media/a.txt", "1")
+        f.writestr("media/A.txt", "2")
+    with pytest.raises(RestoreRefused):
+        restore_backup(z)
+
+
+@pytest.mark.parametrize("name", ["media//abs.txt", "media/D:x.txt"])
+def test_restore_media_guard_rejects_escaping_targets(tmp_path, name):
+    z = tmp_path / "evil.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("data.json", "[]")
+        f.writestr(name, "x")
+    with pytest.raises(RestoreRefused):
+        restore_backup(z)
+
+
+def test_failed_load_cleans_up_and_keeps_settings(tmp_path, settings):
+    import json
+
+    make_app()
+    data = json.loads(
+        zipfile.ZipFile(io.BytesIO(build_backup_zip())).read("data.json")
+    )
+    data = [d for d in data if d["model"] != "applications.company"]
+    assert any(d["model"] == "applications.application" for d in data)
+    _wipe(tmp_path)
+    HuntSettings.load()
+    z = tmp_path / "dangling.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("data.json", json.dumps(data))
+        f.writestr("media/resumes/a.pdf", "x")
+    with pytest.raises(Exception):
+        restore_backup(z)
+    assert not [p for p in settings.MEDIA_ROOT.rglob("*") if p.is_file()]
+    assert Application.objects.count() == 0
+    assert HuntSettings.objects.count() == 1
+
+
+def test_partial_write_is_cleaned_up(tmp_path, settings, monkeypatch):
+    from pathlib import Path
+
+    z = tmp_path / "ok.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("data.json", "[]")
+        f.writestr("media/a.pdf", "x")
+    real = Path.write_bytes
+
+    def boom(self, data):
+        if self.suffix != ".pdf":
+            return real(self, data)
+        real(self, data[:0])
+        raise OSError("disk full")
+
+    monkeypatch.setattr(Path, "write_bytes", boom)
+    with pytest.raises(OSError):
+        restore_backup(z)
+    monkeypatch.undo()
+    assert not [p for p in settings.MEDIA_ROOT.rglob("*") if p.is_file()]
+
+
+def test_download_requires_login(client):
+    r = client.get("/backup/download/")
+    assert r.status_code == 302 and "login" in r["Location"]

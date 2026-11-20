@@ -50,6 +50,20 @@ def _validate_names(names: list[str]) -> None:
         raise RestoreRefused("Backup has no data.json")
 
 
+def _parse_data(raw: bytes) -> list:
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:
+        raise RestoreRefused("data.json is not valid JSON.") from exc
+    if not isinstance(data, list):
+        raise RestoreRefused("data.json must be a list of objects.")
+    for item in data:
+        model = item.get("model") if isinstance(item, dict) else None
+        if not isinstance(model, str) or not model.startswith("applications."):
+            raise RestoreRefused("data.json contains rows outside the applications app.")
+    return data
+
+
 def _check_empty() -> None:
     for model in apps.get_app_config("applications").get_models():
         if model is HuntSettings:
@@ -74,12 +88,18 @@ def restore_backup(zip_path: Path) -> dict:
         _check_empty()
 
         root = _media_root().resolve()
+        data = _parse_data(zf.read(DATA_NAME))
         targets = []
+        seen = set()
         for name in names:
             if name.startswith(MEDIA_PREFIX) and not name.endswith("/"):
                 target = (root / name[len(MEDIA_PREFIX):]).resolve()
                 if not target.is_relative_to(root):
                     raise RestoreRefused(f"Unsafe path in backup: {name!r}")
+                key = str(target).casefold()
+                if key in seen:
+                    raise RestoreRefused(f"Duplicate media path in backup: {name!r}")
+                seen.add(key)
                 targets.append((name, target))
 
         written = []
@@ -89,14 +109,14 @@ def restore_backup(zip_path: Path) -> dict:
                 with tempfile.TemporaryDirectory() as tmp:
                     fixture = Path(tmp) / "restore.json"
                     fixture.write_bytes(zf.read(DATA_NAME))
-                    call_command("loaddata", str(fixture), verbosity=0)
-                    objects = len(json.loads(fixture.read_text(encoding="utf-8")))
+                    if data:
+                        call_command("loaddata", str(fixture), verbosity=0)
                 for name, target in targets:
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(zf.read(name))
                     written.append(target)
+                    target.write_bytes(zf.read(name))
         except BaseException:
             for target in written:
                 target.unlink(missing_ok=True)
             raise
-    return {"objects": objects, "files": len(written)}
+    return {"objects": len(data), "files": len(written)}
