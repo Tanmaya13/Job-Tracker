@@ -30,5 +30,9 @@
   </form>
 </div>
 
-{# BACKUP-PLACEHOLDER: Task 13 adds the Download backup card here. #}
+<div class="m3-card mb-3">
+  <h2 class="m3-h">Backup</h2>
+  <p class="text-secondary">Download all your data and uploaded resumes as one zip file.</p>
+  <a href="{% url 'backup_download' %}" class="btn btn-outline-secondary">Download backup</a>
+</div>
 {% endblock %}

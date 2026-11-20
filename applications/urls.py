@@ -1,6 +1,6 @@
 from django.urls import path
 
-from applications.views import applications, auth, board, contacts, dashboard, hunt, offers, records, reminders
+from applications.views import applications, auth, backup, board, contacts, dashboard, hunt, offers, records, reminders
 
 urlpatterns = [
     path("", dashboard.dashboard, name="dashboard"),
@@ -31,5 +31,6 @@ urlpatterns = [
     path("settings/", hunt.hunt_settings, name="hunt_settings"),
     path("settings/resumes/", hunt.resume_upload, name="resume_upload"),
     path("settings/resumes/<int:pk>/download/", hunt.resume_download, name="resume_download"),
+    path("backup/download/", backup.backup_download, name="backup_download"),
     path("accounts/denied/", auth.access_denied, name="access_denied"),
 ]
