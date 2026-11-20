@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Offers{% endblock %}
+{% block page_title %}Offers{% endblock %}
+{% block page_subtitle %}Amounts in lakhs per year{% endblock %}
+{% block content %}
+{% if offers %}
+<div class="m3-card table-responsive">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr><th></th>{% for o in offers %}<th{% if o.pk == best_offer_id %} class="bg-success-subtle"{% endif %}><a href="{% url 'application_detail' o.application.pk %}">{{ o.application.company.name }}</a><div class="small fw-normal text-secondary">{{ o.application.role_title }}</div></th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Fixed</th>{% for o in offers %}<td>{{ o.fixed_ctc|default_if_none:"-" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Variable</th>{% for o in offers %}<td>{{ o.variable|default_if_none:"-" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Joining bonus</th>{% for o in offers %}<td>{{ o.joining_bonus|default_if_none:"-" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Total</th>{% for o in offers %}<td class="fw-bold{% if o.pk == best_offer_id %} bg-success-subtle text-success{% endif %}">{{ o.total_ctc }}{% if o.pk == best_offer_id %} <span class="small">best</span>{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">ESOPs / other</th>{% for o in offers %}<td>{{ o.esops_other|default:"-"|linebreaksbr }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Buyout</th>{% for o in offers %}<td>{{ o.get_buyout_display|default:"-" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Joining date</th>{% for o in offers %}<td>{% if o.joining_date %}{{ o.joining_date|date:"j M Y" }}{% else %}-{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Location</th>{% for o in offers %}<td>{{ o.location|default:"-" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Decision deadline</th>{% for o in offers %}<td{% if o.deadline_state == 'urgent' %} class="text-danger fw-bold"{% elif o.deadline_state == 'past' %} class="text-secondary"{% endif %}>{% if o.decision_deadline %}{{ o.decision_deadline|date:"j M Y" }}{% else %}-{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Benefits</th>{% for o in offers %}<td>{{ o.benefits_notes|default:"-"|linebreaksbr }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="m3-card text-secondary">No offers yet. Add an offer from an application page and it will show up here.</div>
+{% endif %}
+{% endblock %}

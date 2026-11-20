@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ contact.name }}{% endblock %}
+{% block page_title %}{{ contact.name }}{% endblock %}
+{% block page_subtitle %}{{ contact.get_role_display }}{% if contact.company %} &middot; {{ contact.company.name }}{% endif %}{% endblock %}
+{% block content %}
+<div class="m3-card mb-3">
+  <dl class="row mb-3">
+    {% if contact.email %}<dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ contact.email }}</dd>{% endif %}
+    {% if contact.phone %}<dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ contact.phone }}</dd>{% endif %}
+    {% if contact.linkedin_url %}<dt class="col-sm-3">LinkedIn</dt><dd class="col-sm-9"><a href="{{ contact.linkedin_url }}" rel="noopener noreferrer" target="_blank">{{ contact.linkedin_url }}</a></dd>{% endif %}
+    {% if contact.notes %}<dt class="col-sm-3">Notes</dt><dd class="col-sm-9">{{ contact.notes|linebreaksbr }}</dd>{% endif %}
+  </dl>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'contact_edit' contact.pk %}">Edit</a>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'contact_list' %}">All contacts</a>
+</div>
+<div class="m3-card">
+  <h2 class="m3-h">Linked applications</h2>
+  {% for a in apps %}
+  <div class="py-2 border-bottom"><a href="{% url 'application_detail' a.pk %}">{{ a.company.name }}</a> <span class="small text-secondary">&middot; {{ a.role_title }} &middot; {{ a.get_status_display }}</span></div>
+  {% empty %}<div class="text-secondary">Not linked to any application.</div>{% endfor %}
+</div>
+{% endblock %}

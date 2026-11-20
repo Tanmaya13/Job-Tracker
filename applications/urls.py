@@ -1,6 +1,6 @@
 from django.urls import path
 
-from applications.views import applications, auth, board, dashboard, records, reminders
+from applications.views import applications, auth, board, contacts, dashboard, hunt, offers, records, reminders
 
 urlpatterns = [
     path("", dashboard.dashboard, name="dashboard"),
@@ -23,5 +23,12 @@ urlpatterns = [
     path("reminders/", reminders.reminder_list, name="reminder_list"),
     path("reminders/new/", reminders.reminder_create, name="reminder_create"),
     path("reminders/<int:pk>/toggle/", reminders.reminder_toggle, name="reminder_toggle"),
+    path("contacts/", contacts.contact_list, name="contact_list"),
+    path("contacts/new/", contacts.contact_create, name="contact_create"),
+    path("contacts/<int:pk>/", contacts.contact_detail, name="contact_detail"),
+    path("contacts/<int:pk>/edit/", contacts.contact_edit, name="contact_edit"),
+    path("offers/", offers.offer_compare, name="offer_compare"),
+    path("settings/", hunt.hunt_settings, name="hunt_settings"),
+    path("settings/resumes/", hunt.resume_upload, name="resume_upload"),
     path("accounts/denied/", auth.access_denied, name="access_denied"),
 ]

@@ -15,10 +15,10 @@
     <a href="{{ dashboard_url }}" class="{% if request.path == dashboard_url %}on{% endif %}"><span class="ic">&#9638;</span>Dashboard</a>
     <a href="/board/" class="{% if '/board/' in request.path %}on{% endif %}"><span class="ic">&#9776;</span>Board</a>
     <a href="/applications/" class="{% if request.path == '/applications/' %}on{% endif %}"><span class="ic">&#8801;</span>List</a>
-    <a href="/contacts/" class="{% if '/contacts/' in request.path %}on{% endif %}"><span class="ic">&#9786;</span>Contacts</a>
-    <a href="/offers/" class="{% if '/offers/' in request.path %}on{% endif %}"><span class="ic">&#8377;</span>Offers</a>
+    <a href="{% url 'contact_list' %}" class="{% if '/contacts/' in request.path %}on{% endif %}"><span class="ic">&#9786;</span>Contacts</a>
+    <a href="{% url 'offer_compare' %}" class="{% if '/offers/' in request.path %}on{% endif %}"><span class="ic">&#8377;</span>Offers</a>
     <a href="/reminders/" class="{% if '/reminders/' in request.path %}on{% endif %}"><span class="ic m3-badge-host">&#9200;{% if overdue_count %}<span class="m3-badge">{{ overdue_count }}</span>{% endif %}</span>Reminders</a>
-    <a href="/settings/" class="{% if '/settings/' in request.path %}on{% endif %}"><span class="ic">&#9873;</span>My hunt</a>
+    <a href="{% url 'hunt_settings' %}" class="{% if '/settings/' in request.path %}on{% endif %}"><span class="ic">&#9873;</span>My hunt</a>
   </nav>
   <main class="m3-main">
     <header class="m3-top">

@@ -10,7 +10,7 @@
     <div class="lbl">Days since job hunt</div>
     {% if c.days_since_hunt is None %}
       <div class="big">—</div>
-      <div class="meta"><a href="/settings/">Set your start date</a></div>
+      <div class="meta"><a href="{% url 'hunt_settings' %}">Set your start date</a></div>
     {% else %}
       <div class="big">{{ c.days_since_hunt }} <small>days</small></div>
       <div class="meta">Started {{ c.hunt_start|date:"j M Y" }} · {{ application_count }} application{{ application_count|pluralize }}</div>
@@ -25,7 +25,7 @@
       </div>
     {% else %}
       <div class="big m3-lwd">—</div>
-      <div class="meta"><a href="/settings/">Not resigned yet</a></div>
+      <div class="meta"><a href="{% url 'hunt_settings' %}">Not resigned yet</a></div>
     {% endif %}
   </div>
   <div class="m3-card tonal">
@@ -38,7 +38,7 @@
       <div class="meta">Last working day was {{ c.last_working_day|date:"j M Y" }}</div>
     {% else %}
       <div class="big">—</div>
-      <div class="meta"><a href="/settings/">Not resigned yet</a></div>
+      <div class="meta"><a href="{% url 'hunt_settings' %}">Not resigned yet</a></div>
     {% endif %}
     <div class="m3-bar" role="progressbar" aria-label="Notice period elapsed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ c.progress_pct }}"><i style="width:{{ c.progress_pct }}%"></i></div>
   </div>

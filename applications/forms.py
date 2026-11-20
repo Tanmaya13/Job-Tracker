@@ -1,6 +1,16 @@
 from django import forms
+from django.core.validators import MaxValueValidator, MinValueValidator
 
-from applications.models import Application, Company, Interview, Offer, Reminder
+from applications.models import (
+    Application,
+    Company,
+    Contact,
+    HuntSettings,
+    Interview,
+    Offer,
+    Reminder,
+    Resume,
+)
 from applications.status import Status
 
 
@@ -117,3 +127,56 @@ class OfferForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _style(self)
+
+
+class HuntSettingsForm(forms.ModelForm):
+    class Meta:
+        model = HuntSettings
+        fields = ["hunt_start_date", "resignation_date", "notice_period_days", "last_working_day_override"]
+        widgets = {
+            "hunt_start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "resignation_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "last_working_day_override": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "notice_period_days": forms.NumberInput(attrs={"min": 0, "max": 365}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["notice_period_days"].validators += [MinValueValidator(0), MaxValueValidator(365)]
+        _style(self)
+
+
+RESUME_EXTENSIONS = (".pdf", ".doc", ".docx")
+
+
+class ResumeForm(forms.ModelForm):
+    class Meta:
+        model = Resume
+        fields = ["label", "file"]
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+        if not upload.name.lower().endswith(RESUME_EXTENSIONS):
+            raise forms.ValidationError("Resume must be a .pdf, .doc or .docx file.")
+        return upload
+
+
+class ContactForm(forms.ModelForm):
+    company_name = forms.CharField(max_length=200, required=False, label="Company")
+    linkedin_url = forms.URLField(required=False, assume_scheme="https")
+
+    class Meta:
+        model = Contact
+        fields = ["name", "role", "company_name", "email", "phone", "linkedin_url", "notes"]
+        widgets = {"notes": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and self.instance.company:
+            self.fields["company_name"].initial = self.instance.company.name
+        _style(self)
+
+    def save(self, commit=True):
+        name = self.cleaned_data["company_name"].strip()
+        self.instance.company = Company.find_or_create(name) if name else None
+        return super().save(commit)
