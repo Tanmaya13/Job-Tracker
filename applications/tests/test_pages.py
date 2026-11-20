@@ -105,3 +105,13 @@ def test_resume_download_missing(client, owner, settings, tmp_path):
     assert client.get("/settings/resumes/999/download/").status_code == 404
     resume = Resume.objects.create(label="gone", file="resumes/nope.pdf")
     assert client.get(f"/settings/resumes/{resume.pk}/download/").status_code == 404
+
+
+def test_hunt_settings_rejects_zero_notice(client, owner):
+    assert client.post("/settings/", {"notice_period_days": 0}).status_code == 200
+    assert client.post("/settings/", {"notice_period_days": 1}).status_code == 302
+
+
+def test_offer_compare_no_best_when_all_zero(client, owner):
+    Offer.objects.create(application=make_app(company="A"))
+    assert client.get("/offers/").context["best_offer_id"] is None

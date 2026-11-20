@@ -23,11 +23,11 @@
       <div class="m3-col-body" data-status="{{ col.status }}">
         {% for app in col.apps %}
           <div class="m3-jc" data-id="{{ app.pk }}">
-            <a class="co" href="/applications/{{ app.pk }}/">{{ app.company.name }}</a>
+            <a class="co" href="{% url 'application_detail' app.pk %}">{{ app.company.name }}</a>
             <span class="role">{{ app.role_title }}</span>
             <div class="m">
               <span>{{ app.get_source_display }}</span>
-              {% if app.priority == "high" %}<span class="m3-pri">HIGH</span>{% else %}<span class="days">{{ app.days_in_stage }}d</span>{% endif %}
+              {% if app.priority == "high" %}<span class="m3-pri">HIGH</span>{% endif %}<span class="days">{{ app.days_in_stage }}d</span>
             </div>
           </div>
         {% endfor %}

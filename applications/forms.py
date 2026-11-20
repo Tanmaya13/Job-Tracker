@@ -1,5 +1,6 @@
 from django import forms
 from django.core.validators import MaxValueValidator, MinValueValidator
+from django.utils import timezone
 
 from applications.models import (
     Application,
@@ -55,6 +56,12 @@ class ApplicationForm(forms.ModelForm):
 
     def clean_company_name(self):
         return self.cleaned_data["company_name"].strip()
+
+    def clean_date_applied(self):
+        value = self.cleaned_data.get("date_applied")
+        if value and value > timezone.localdate():
+            raise forms.ValidationError("Date applied cannot be in the future.")
+        return value
 
     def _default_if_blank(self, name):
         value = self.cleaned_data.get(name)
@@ -137,12 +144,12 @@ class HuntSettingsForm(forms.ModelForm):
             "hunt_start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "resignation_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "last_working_day_override": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "notice_period_days": forms.NumberInput(attrs={"min": 0, "max": 365}),
+            "notice_period_days": forms.NumberInput(attrs={"min": 1, "max": 365}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["notice_period_days"].validators += [MinValueValidator(0), MaxValueValidator(365)]
+        self.fields["notice_period_days"].validators += [MinValueValidator(1), MaxValueValidator(365)]
         _style(self)
 
 

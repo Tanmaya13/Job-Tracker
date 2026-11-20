@@ -27,7 +27,7 @@
         <div class="m3-sub">{% block page_subtitle %}{% endblock %}</div>
       </div>
       <div class="m3-top-actions">
-        <form method="get" action="/applications/" role="search">
+        <form method="get" action="{% url 'application_list' %}" role="search">
           <input type="search" name="q" class="m3-pill" placeholder="Search companies, roles" aria-label="Search applications" value="{{ request.GET.q }}">
         </form>
         <div class="m3-avatar" title="{{ request.user.email }}">{{ request.user.username|slice:":1"|upper }}</div>

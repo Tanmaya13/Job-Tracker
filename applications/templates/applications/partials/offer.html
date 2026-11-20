@@ -4,7 +4,7 @@
   <dt>Variable</dt><dd>{% if offer.variable is not None %}{{ offer.variable }} L{% else %}—{% endif %}</dd>
   <dt>Joining bonus</dt><dd>{% if offer.joining_bonus is not None %}{{ offer.joining_bonus }} L{% else %}—{% endif %}</dd>
   <dt>Total CTC</dt><dd>{{ offer.total_ctc }} L</dd>
-  <dt>ESOPs / other</dt><dd>{{ offer.esops_other|default:"—" }}</dd>
+  <dt>ESOPs / other</dt><dd>{{ offer.esops_other|linebreaksbr|default:"—" }}</dd>
   <dt>Buyout</dt><dd>{{ offer.get_buyout_display|default:"—" }}</dd>
   <dt>Joining date</dt><dd>{{ offer.joining_date|date:"j M Y"|default:"—" }}</dd>
   <dt>Location</dt><dd>{{ offer.location|default:"—" }}</dd>

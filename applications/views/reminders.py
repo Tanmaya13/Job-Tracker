@@ -31,7 +31,7 @@ def reminder_create(request):
             return JsonResponse({"ok": False, "errors": form.errors.get_json_data()}, status=400)
         messages.error(request, "Could not add the reminder: a title and a valid due date are required.")
         raw_app = request.POST.get("application", "")
-        fallback = reverse("application_detail", args=[raw_app]) if raw_app.isdigit() else reverse("reminder_list")
+        fallback = reverse("application_detail", args=[raw_app]) if raw_app.isascii() and raw_app.isdigit() else reverse("reminder_list")
         return redirect(_safe_next(request, fallback))
     reminder = form.save()
     if _wants_json(request):

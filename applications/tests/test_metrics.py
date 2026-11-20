@@ -32,7 +32,7 @@ def test_weekly_applications_groups_by_date_applied():
     _seed()
     weeks = m.weekly_applications(Application.objects.all(), today=date(2026,11,20), weeks=3)
     assert [w["week_start"] for w in weeks] == [date(2026,11,2), date(2026,11,9), date(2026,11,16)]
-    assert [w["applied"] for w in weeks] == [4, 0, 0]       # A,B,C,D by date_applied (withdrawn still counts as effort); E has none
+    assert [w["applied"] for w in weeks] == [4, 1, 0]       # A,B,C,D by date_applied (withdrawn still counts as effort); E skipped Applied and is dated when it advanced
     assert [w["responses"] for w in weeks] == [1, 2, 0]     # A (5 Nov) | B rejected, E screening
 
 def test_funnel_counts_reached_stages():

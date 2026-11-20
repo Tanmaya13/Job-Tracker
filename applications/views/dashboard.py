@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 
 from django.db.models import Min
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
 
@@ -21,7 +22,7 @@ def greeting_for(user, now: datetime) -> str:
 
 
 def _app_url(app) -> str:
-    return f"/applications/{app.pk}/"
+    return reverse("application_detail", args=[app.pk])
 
 
 def _today_items(now: datetime, today: date) -> list[dict]:
@@ -30,14 +31,14 @@ def _today_items(now: datetime, today: date) -> list[dict]:
     for r in pending.filter(due_at__lt=now).order_by("due_at"):
         days = (today - timezone.localdate(r.due_at)).days
         label = "overdue today" if days == 0 else f"overdue {days}d"
-        url = _app_url(r.application) if r.application_id else "/reminders/"
+        url = _app_url(r.application) if r.application_id else reverse("reminder_list")
         items.append({"kind": "overdue", "title": r.title, "when_label": label, "url": url})
     for r in pending.filter(due_at__gte=now).order_by("due_at"):
         if timezone.localdate(r.due_at) == today:
             items.append({
                 "kind": "reminder", "title": r.title,
                 "when_label": timezone.localtime(r.due_at).strftime("%I:%M %p").lstrip("0"),
-                "url": "/reminders/",
+                "url": _app_url(r.application) if r.application_id else reverse("reminder_list"),
             })
     upcoming = Interview.objects.filter(
         scheduled_at__gte=now, scheduled_at__lt=now + timedelta(days=INTERVIEW_WINDOW_DAYS)

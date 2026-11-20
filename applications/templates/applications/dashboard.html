@@ -31,7 +31,7 @@
   <div class="m3-card tonal">
     <div class="lbl">Notice period remaining</div>
     {% if c.notice_state == "serving" %}
-      <div class="big">{{ c.days_remaining }} <small>of {{ s.notice_period_days }} days</small></div>
+      <div class="big">{{ c.days_remaining }} <small>of {{ c.total_days }} days</small></div>
       <div class="meta">{{ c.working_days_remaining }} working days</div>
     {% elif c.notice_state == "served" %}
       <div class="big m3-lwd">Notice served</div>

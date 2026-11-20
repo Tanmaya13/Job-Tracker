@@ -34,6 +34,14 @@ def _detail_url(app):
     return reverse("application_detail", args=[app.pk])
 
 
+def _after_create_url(app):
+    """Detail URL; offers a follow-up reminder when applied today."""
+    url = _detail_url(app)
+    if app.status == Status.APPLIED and app.date_applied == timezone.localdate():
+        url += "?follow_up=1"
+    return url
+
+
 def application_list(request):
     qs = Application.objects.select_related("company")
     q = request.GET.get("q", "").strip()
@@ -86,7 +94,7 @@ def quick_add(request):
         **fields,
     )
     messages.success(request, f"Added {app.role_title} at {app.company.name}.")
-    return redirect(_detail_url(app))
+    return redirect(_after_create_url(app))
 
 
 def application_create(request):
@@ -99,7 +107,7 @@ def application_create(request):
         app = create_application(
             company=form.resolved_company(), role_title=form.cleaned_data["role_title"], **fields
         )
-        return redirect(_detail_url(app))
+        return redirect(_after_create_url(app))
     return render(request, "applications/application_form.html", {"form": form, "app": None})
 
 
@@ -181,6 +189,10 @@ def status_change_edit(request, pk, sc_pk):
     except ValueError:
         messages.error(request, "Invalid date and time.")
         return redirect(_detail_url(app))
-    sc.changed_at = timezone.make_aware(naive)
+    changed_at = timezone.make_aware(naive)
+    if changed_at > timezone.now():
+        messages.error(request, "A status change cannot be dated in the future.")
+        return redirect(_detail_url(app))
+    sc.changed_at = changed_at
     sc.save(update_fields=["changed_at"])
     return redirect(_detail_url(app))

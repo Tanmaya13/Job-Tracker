@@ -42,6 +42,7 @@
 <div class="m3-card mb-3">
   <h2 class="m3-h">Details</h2>
   <dl class="m3-dl">
+    <dt>Job link</dt><dd>{% if app.job_url %}<a href="{{ app.job_url }}" target="_blank" rel="noopener noreferrer">Open posting</a>{% else %}—{% endif %}</dd>
     <dt>Source</dt><dd>{{ app.get_source_display }}</dd>
     <dt>Applied on</dt><dd>{{ app.date_applied|date:"j M Y"|default:"—" }}</dd>
     <dt>Priority</dt><dd>{{ app.get_priority_display }}</dd>

@@ -94,3 +94,21 @@ def test_company_name_is_escaped(client, owner):
     html = client.get("/").content.decode()
     assert "<script>x</script>" not in html
     assert "&lt;script&gt;x&lt;/script&gt;" in html
+
+
+def test_notice_card_uses_override_total(client, owner, monkeypatch):
+    s = HuntSettings.load()
+    s.resignation_date = date(2026, 11, 1)
+    s.last_working_day_override = date(2026, 11, 30)
+    s.save()
+    monkeypatch.setattr("applications.views.dashboard.timezone.localdate", lambda value=None: date(2026, 11, 20))
+    assert "of 30 days" in client.get("/").content.decode()
+
+
+def test_today_reminder_with_application_links_to_it(owner):
+    now = timezone.now()
+    app = make_app(now=now)
+    Reminder.objects.create(title="Soon", due_at=now + timedelta(minutes=1), application=app)
+    ctx = build_dashboard_context(owner, timezone.localdate(now), now)
+    item = next(i for i in ctx["today_items"] if i["kind"] == "reminder")
+    assert item["url"] == f"/applications/{app.pk}/"

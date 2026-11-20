@@ -2,6 +2,16 @@
 {% block title %}Reminders{% endblock %}
 {% block page_title %}Reminders{% endblock %}
 {% block content %}
+<div class="m3-card mb-3">
+  <h2 class="m3-h">Add a reminder</h2>
+  <form method="post" action="{% url 'reminder_create' %}" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'reminder_list' %}">
+    <div class="col-md-6"><label class="form-label" for="rm-title">Title</label><input id="rm-title" name="title" class="form-control" required></div>
+    <div class="col-md-4"><label class="form-label" for="rm-due">Due</label><input id="rm-due" type="datetime-local" name="due_at" class="form-control" required></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Add reminder</button></div>
+  </form>
+</div>
 {% for heading, items in groups %}
 <div class="m3-card mb-3">
   <h2 class="m3-h">{{ heading }}</h2>

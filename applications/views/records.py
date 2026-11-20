@@ -56,7 +56,7 @@ def contact_link(request, pk):
     contact_id = request.POST.get("contact_id", "").strip()
     new_name = request.POST.get("new_name", "").strip()
     if contact_id:
-        contact = Contact.objects.filter(pk=contact_id).first() if contact_id.isdigit() else None
+        contact = Contact.objects.filter(pk=contact_id).first() if contact_id.isascii() and contact_id.isdigit() else None
         if contact is None:
             messages.error(request, "Contact not found.")
             return _detail(app)

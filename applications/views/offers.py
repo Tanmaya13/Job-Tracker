@@ -24,5 +24,5 @@ def offer_compare(request):
     return render(
         request,
         "applications/offer_compare.html",
-        {"offers": offers, "best_offer_id": best.pk if best else None},
+        {"offers": offers, "best_offer_id": best.pk if best and best.total_ctc else None},
     )
