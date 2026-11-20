@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Board{% endblock %}
+{% block page_title %}Board{% endblock %}
+{% block page_subtitle %}{{ total }} application{{ total|pluralize }}{% if not show_closed %} · Rejected / Withdrawn / Ghosted hidden{% endif %}{% endblock %}
+{% block content %}
+<form method="get" class="m3-board-filters" aria-label="Board filters">
+  <select name="source" class="m3-chip-select" aria-label="Source" onchange="this.form.submit()">
+    <option value="">All sources</option>
+    {% for value, label in sources %}<option value="{{ value }}"{% if value == source %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="priority" class="m3-chip-select" aria-label="Priority" onchange="this.form.submit()">
+    <option value="">Any priority</option>
+    {% for value, label in priorities %}<option value="{{ value }}"{% if value == priority %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <label class="m3-chip-check"><input type="checkbox" name="show_closed" value="1"{% if show_closed %} checked{% endif %} onchange="this.form.submit()"> Show closed</label>
+</form>
+
+<div class="m3-board{% if show_closed %} wide{% endif %}" id="board" data-move-url="{% url 'board_move' %}" data-reminder-url="/reminders/new/">
+  {% for col in columns %}
+    <section class="m3-col">
+      <h2 class="m3-col-h">{{ col.label }} <em class="count">{{ col.apps|length }}</em></h2>
+      <div class="m3-col-body" data-status="{{ col.status }}">
+        {% for app in col.apps %}
+          <div class="m3-jc" data-id="{{ app.pk }}">
+            <a class="co" href="/applications/{{ app.pk }}/">{{ app.company.name }}</a>
+            <span class="role">{{ app.role_title }}</span>
+            <div class="m">
+              <span>{{ app.get_source_display }}</span>
+              {% if app.priority == "high" %}<span class="m3-pri">HIGH</span>{% else %}<span class="days">{{ app.days_in_stage }}d</span>{% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/Sortable.min.js' %}"></script>
+<script src="{% static 'js/board.js' %}"></script>
+{% endblock %}
