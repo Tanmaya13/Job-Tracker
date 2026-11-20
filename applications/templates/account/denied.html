@@ -1,13 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Access denied</title>
-</head>
-<body>
-  <h1>Access denied</h1>
-  <p>Only the owner's Google account can sign in.</p>
-  <p><a href="/accounts/login/">Back to sign in</a></p>
-</body>
-</html>
+{% extends "base_public.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="m3-login">
+  <div class="m3-login-card">
+    <div class="m3-login-icon">&#128274;</div>
+    <h1>Access denied</h1>
+    <p class="m3-login-sub">Only the owner's Google account can sign in.</p>
+    <a class="m3-google-btn" href="{% url 'account_login' %}">Back to sign in</a>
+  </div>
+</div>
+{% endblock %}

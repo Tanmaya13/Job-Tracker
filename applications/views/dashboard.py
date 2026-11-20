@@ -1,6 +1,6 @@
-from django.http import HttpResponse
+from django.shortcuts import render
 
 
 def dashboard(request):
-    # Placeholder; replaced by the real dashboard in a later task.
-    return HttpResponse("ok")
+    # Task 8 fills in the real dashboard content.
+    return render(request, "applications/dashboard.html")
