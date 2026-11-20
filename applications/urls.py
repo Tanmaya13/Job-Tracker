@@ -30,5 +30,6 @@ urlpatterns = [
     path("offers/", offers.offer_compare, name="offer_compare"),
     path("settings/", hunt.hunt_settings, name="hunt_settings"),
     path("settings/resumes/", hunt.resume_upload, name="resume_upload"),
+    path("settings/resumes/<int:pk>/download/", hunt.resume_download, name="resume_download"),
     path("accounts/denied/", auth.access_denied, name="access_denied"),
 ]

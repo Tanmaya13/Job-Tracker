@@ -83,3 +83,25 @@ def test_contact_search_and_create_edit(client, owner):
     r = client.post(f"/contacts/{c.pk}/edit/", {"name": "Sam2", "role": "referrer", "company_name": ""})
     c.refresh_from_db()
     assert r.status_code == 302 and c.name == "Sam2" and c.company is None
+
+
+def test_resume_download_is_attachment(client, owner, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    client.post("/settings/resumes/", {"label": "v1", "file": SimpleUploadedFile("cv.docx", b"DOCBYTES")})
+    r = client.get(f"/settings/resumes/{Resume.objects.get().pk}/download/")
+    assert r.status_code == 200 and "attachment" in r["Content-Disposition"]
+    assert b"".join(r.streaming_content) == b"DOCBYTES"
+
+
+def test_resume_download_requires_login(client, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    resume = Resume.objects.create(label="v1", file=SimpleUploadedFile("cv.pdf", b"P"))
+    r = client.get(f"/settings/resumes/{resume.pk}/download/")
+    assert r.status_code == 302 and "/accounts/login/" in r["Location"]
+
+
+def test_resume_download_missing(client, owner, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    assert client.get("/settings/resumes/999/download/").status_code == 404
+    resume = Resume.objects.create(label="gone", file="resumes/nope.pdf")
+    assert client.get(f"/settings/resumes/{resume.pk}/download/").status_code == 404

@@ -1,5 +1,8 @@
+import os
+
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from applications.forms import HuntSettingsForm, ResumeForm
@@ -29,3 +32,12 @@ def resume_upload(request):
             for err in errors:
                 messages.error(request, err)
     return redirect("hunt_settings")
+
+
+def resume_download(request, pk):
+    resume = get_object_or_404(Resume, pk=pk)
+    try:
+        handle = resume.file.open("rb")
+    except (FileNotFoundError, ValueError):
+        raise Http404("Resume file is missing")
+    return FileResponse(handle, as_attachment=True, filename=os.path.basename(resume.file.name))

@@ -20,7 +20,7 @@
 <div class="m3-card mb-3">
   <h2 class="m3-h">Resumes</h2>
   {% for r in resumes %}
-  <div class="py-2 border-bottom"><a href="{{ r.file.url }}" target="_blank" rel="noopener">{{ r.label }}</a> <span class="small text-secondary">&middot; uploaded {{ r.uploaded_on|date:"j M Y" }}</span></div>
+  <div class="py-2 border-bottom"><a href="{% url 'resume_download' r.pk %}">{{ r.label }}</a> <span class="small text-secondary">&middot; uploaded {{ r.uploaded_on|date:"j M Y" }}</span></div>
   {% empty %}<div class="text-secondary mb-2">No resumes uploaded yet.</div>{% endfor %}
   <form method="post" action="{% url 'resume_upload' %}" enctype="multipart/form-data" class="row g-2 mt-2">
     {% csrf_token %}
