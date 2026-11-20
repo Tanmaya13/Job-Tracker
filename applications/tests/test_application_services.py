@@ -1,0 +1,56 @@
+import pytest
+from datetime import date
+from applications.services.applications import (
+    change_status, follow_up_suggestion, quiet_applications)
+from applications.tests.factories import make_app, aware
+
+pytestmark = pytest.mark.django_db
+NOW = aware(2026, 11, 20)
+
+def test_backfilled_application_dated_to_date_applied():
+    app = make_app(date_applied=date(2026, 10, 1), now=NOW)
+    sc = app.status_changes.get()
+    assert sc.from_status == "" and sc.to_status == "applied"
+    assert sc.changed_at == aware(2026, 10, 1)
+
+def test_wishlist_application_dated_now_and_no_date_applied():
+    app = make_app(status="wishlist", now=NOW)
+    assert app.status_changes.get().changed_at == NOW and app.date_applied is None
+
+def test_applied_without_date_gets_today():
+    assert make_app(now=NOW).date_applied == date(2026, 11, 20)
+
+def test_change_status_records_history():
+    app = make_app(now=NOW)
+    sc = change_status(app, "screening", now=aware(2026, 11, 21))
+    assert (sc.from_status, sc.to_status) == ("applied", "screening")
+    app.refresh_from_db(); assert app.status == "screening"
+
+def test_change_status_same_status_is_noop():
+    app = make_app(now=NOW)
+    assert change_status(app, "applied", now=NOW) is None
+    assert app.status_changes.count() == 1
+
+def test_change_status_rejects_unknown_status():
+    with pytest.raises(ValueError):
+        change_status(make_app(now=NOW), "hired", now=NOW)
+
+def test_follow_up_suggestion_ten_days_out():
+    s = follow_up_suggestion(make_app(company="Globex", now=NOW), now=NOW)
+    assert s == {"title": "Follow up · Globex", "due_at": aware(2026, 11, 30)}
+
+def test_quiet_applications_threshold():
+    quiet = make_app(company="Old", date_applied=date(2026, 11, 10), now=NOW)   # exactly 10 days
+    make_app(company="Fresh", date_applied=date(2026, 11, 15), now=NOW)
+    make_app(company="Dead", status="rejected", date_applied=date(2026, 9, 1), now=NOW)
+    assert quiet_applications(now=NOW) == [quiet]
+
+def test_terminal_status_at_creation_is_dated_to_date_applied():
+    app = make_app(status="rejected", date_applied=date(2026, 9, 1), now=NOW)
+    assert app.status_changes.get().changed_at == aware(2026, 9, 1)
+
+def test_moving_wishlist_to_applied_sets_date_applied():
+    app = make_app(status="wishlist", now=NOW)
+    change_status(app, "applied", now=aware(2026, 11, 22))
+    app.refresh_from_db()
+    assert app.date_applied == date(2026, 11, 22)
