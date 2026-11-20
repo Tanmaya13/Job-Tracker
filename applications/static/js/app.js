@@ -3,7 +3,7 @@
     var match = document.cookie.split("; ").find(function (row) {
       return row.indexOf(name + "=") === 0;
     });
-    return match ? decodeURIComponent(match.split("=")[1]) : "";
+    return match ? decodeURIComponent(match.substring(name.length + 1)) : "";
   }
 
   // fetch() wrapper that sends the Django CSRF token.
@@ -27,14 +27,17 @@
     var btn = document.getElementById("snackbar-action");
     var fresh = btn.cloneNode(false); // drops old click listeners
     btn.parentNode.replaceChild(fresh, btn);
+    var toast = bootstrap.Toast.getOrCreateInstance(el, { delay: 5000 });
     if (actionLabel) {
       fresh.textContent = actionLabel;
       fresh.classList.remove("d-none");
       fresh.addEventListener("click", function () {
         if (onAction) { onAction(); }
-        bootstrap.Toast.getOrCreateInstance(el).hide();
+        toast.hide();
       });
+    } else {
+      fresh.classList.add("d-none");
     }
-    bootstrap.Toast.getOrCreateInstance(el, { delay: 5000 }).show();
+    toast.show();
   };
 })();
