@@ -13,6 +13,7 @@ class HuntCountdown:
     days_remaining: int | None  # calendar days, LWD - today
     working_days_remaining: int | None  # Mon-Fri dates d with today < d <= LWD
     progress_pct: int  # 0..100, floor
+    total_days: int | None = None  # notice length actually used for progress
 
 
 def _working_days_between(today: date, last_day: date) -> int:
@@ -54,7 +55,7 @@ def compute_countdown(s: HuntSettings, earliest_applied: date | None, today: dat
         total = notice_days
 
     if today > lwd:
-        return HuntCountdown(hunt_start, days_since_hunt, lwd, "served", None, None, 100)
+        return HuntCountdown(hunt_start, days_since_hunt, lwd, "served", None, None, 100, total)
 
     progress = (100 * (today - notice_start).days) // total if total > 0 else 0
     progress = max(0, min(100, progress))
@@ -66,4 +67,5 @@ def compute_countdown(s: HuntSettings, earliest_applied: date | None, today: dat
         (lwd - today).days,
         _working_days_between(today, lwd),
         progress,
+        total,
     )

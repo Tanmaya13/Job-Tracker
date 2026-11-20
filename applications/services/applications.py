@@ -25,7 +25,7 @@ def create_application(*, company: Company, role_title: str, now: datetime | Non
 
     date_applied = fields.get("date_applied")
     if applied_or_later and date_applied:
-        changed_at = timezone.make_aware(datetime.combine(date_applied, time(12)))
+        changed_at = min(timezone.make_aware(datetime.combine(date_applied, time(12))), now)
     else:
         changed_at = now
 
@@ -46,7 +46,8 @@ def change_status(app: Application, new_status: str, *, now: datetime | None = N
     old_status = app.status
     with transaction.atomic():
         app.status = new_status
-        if new_status == Status.APPLIED and not app.date_applied:
+        r = rank(new_status)
+        if not app.date_applied and r is not None and r >= rank(Status.APPLIED):
             app.date_applied = timezone.localdate(now)
         app.save()
         return StatusChange.objects.create(

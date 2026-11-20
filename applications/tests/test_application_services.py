@@ -85,3 +85,37 @@ def test_quiet_applications_with_activity_returns_last_activity():
     app = make_app(company="Old", date_applied=date(2026, 11, 10), now=NOW)
     activity = app.status_changes.get().changed_at
     assert quiet_applications_with_activity(now=NOW) == [(app, activity)]
+
+
+def test_initial_change_not_in_future_when_applied_today_early():
+    now = aware(2026, 11, 20, 9)
+    assert make_app(now=now).status_changes.get().changed_at == now
+    app = make_app(date_applied=date(2026, 11, 20), now=now)
+    assert app.status_changes.get().changed_at == now
+
+
+def test_initial_change_clamped_for_future_date_applied():
+    now = aware(2026, 11, 20, 9)
+    app = make_app(date_applied=date(2026, 12, 5), now=now)
+    assert app.status_changes.get().changed_at == now
+
+
+def test_wishlist_with_date_applied_keeps_date_and_dates_change_now():
+    now = aware(2026, 11, 20, 9)
+    app = make_app(status="wishlist", date_applied=date(2026, 10, 1), now=now)
+    assert app.status_changes.get().changed_at == now
+    assert app.date_applied == date(2026, 10, 1)
+
+
+def test_skipping_applied_sets_date_applied():
+    app = make_app(status="wishlist", now=NOW)
+    change_status(app, "screening", now=NOW)
+    app.refresh_from_db()
+    assert app.date_applied == date(2026, 11, 20)
+
+
+def test_wishlist_to_withdrawn_leaves_date_applied_blank():
+    app = make_app(status="wishlist", now=NOW)
+    change_status(app, "withdrawn", now=NOW)
+    app.refresh_from_db()
+    assert app.date_applied is None

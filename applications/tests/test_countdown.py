@@ -58,3 +58,25 @@ def test_progress_clamped():
 def test_future_hunt_start_gives_zero_days():
     c = compute_countdown(hs(hunt_start_date=date(2026, 12, 1)), None, T)
     assert c.days_since_hunt == 0
+
+
+def test_progress_floor_zero_when_today_before_notice_start():
+    c = compute_countdown(
+        hs(resignation_date=date(2026, 11, 20), last_working_day_override=date(2026, 12, 31)), None, date(2026, 11, 10)
+    )
+    assert c.notice_state == "serving" and c.progress_pct == 0
+
+
+def test_progress_never_exceeds_100():
+    c = compute_countdown(hs(resignation_date=date(2026, 11, 1), last_working_day_override=date(2026, 11, 20)), None, date(2026, 11, 20))
+    assert c.notice_state == "serving" and c.progress_pct <= 100
+
+
+def test_total_days_reflects_override_with_resignation():
+    c = compute_countdown(hs(resignation_date=date(2026, 11, 1), last_working_day_override=date(2026, 11, 30)), None, date(2026, 11, 10))
+    assert c.total_days == 30
+
+
+def test_total_days_from_notice_period_without_resignation():
+    c = compute_countdown(hs(notice=60, last_working_day_override=date(2026, 12, 31)), None, date(2026, 11, 10))
+    assert c.total_days == 60
