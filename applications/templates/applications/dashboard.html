@@ -1,4 +1,132 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dashboard{% endblock %}
-{% block page_title %}Dashboard{% endblock %}
-{% block content %}{% endblock %}
+{% block page_title %}{{ greeting }}{% endblock %}
+{% block page_subtitle %}{{ today_label }} · {{ follow_ups_due }} follow-up{{ follow_ups_due|pluralize }} due today{% endblock %}
+{% block content %}
+{% with c=countdown s=hunt_settings k=kpis %}
+<section class="m3-hero" aria-label="Job hunt countdowns">
+  <div class="m3-card filled">
+    <div class="lbl">Days since job hunt</div>
+    {% if c.days_since_hunt is None %}
+      <div class="big">—</div>
+      <div class="meta"><a href="/settings/">Set your start date</a></div>
+    {% else %}
+      <div class="big">{{ c.days_since_hunt }} <small>days</small></div>
+      <div class="meta">Started {{ c.hunt_start|date:"j M Y" }} · {{ application_count }} application{{ application_count|pluralize }}</div>
+    {% endif %}
+  </div>
+  <div class="m3-card elevated">
+    <div class="lbl">Last working day</div>
+    {% if c.last_working_day %}
+      <div class="big m3-lwd">{{ c.last_working_day|date:"j M Y" }}</div>
+      <div class="meta">
+        {% if s.resignation_date %}Resigned {{ s.resignation_date|date:"j M Y" }} · {% endif %}{{ s.notice_period_days }}-day notice
+      </div>
+    {% else %}
+      <div class="big m3-lwd">—</div>
+      <div class="meta"><a href="/settings/">Not resigned yet</a></div>
+    {% endif %}
+  </div>
+  <div class="m3-card tonal">
+    <div class="lbl">Notice period remaining</div>
+    {% if c.notice_state == "serving" %}
+      <div class="big">{{ c.days_remaining }} <small>of {{ s.notice_period_days }} days</small></div>
+      <div class="meta">{{ c.working_days_remaining }} working days</div>
+    {% elif c.notice_state == "served" %}
+      <div class="big m3-lwd">Notice served</div>
+      <div class="meta">Last working day was {{ c.last_working_day|date:"j M Y" }}</div>
+    {% else %}
+      <div class="big">—</div>
+      <div class="meta"><a href="/settings/">Not resigned yet</a></div>
+    {% endif %}
+    <div class="m3-bar" role="progressbar" aria-label="Notice period elapsed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ c.progress_pct }}"><i style="width:{{ c.progress_pct }}%"></i></div>
+  </div>
+</section>
+
+<section class="m3-row m3-kpis" aria-label="Key figures">
+  <div class="m3-card m3-kpi">
+    <div class="lbl">Active applications</div>
+    <div class="v">{{ k.active }}</div>
+    <span class="m3-chip-up">&#9650; {{ k.applied_this_week }} this week</span>
+  </div>
+  <div class="m3-card m3-kpi">
+    <div class="lbl">Interviews this week</div>
+    <div class="v">{{ k.interviews_this_week }}</div>
+    {% if k.interviews_this_week >= k.interviews_last_week %}
+      <span class="m3-chip-up">&#9650; vs last week {{ k.interviews_last_week }}</span>
+    {% else %}
+      <span class="m3-chip-down">&#9660; vs last week {{ k.interviews_last_week }}</span>
+    {% endif %}
+  </div>
+  <div class="m3-card m3-kpi">
+    <div class="lbl">Response rate</div>
+    <div class="v">{% if k.response_rate is None %}—{% else %}{{ k.response_rate|floatformat:0 }}%{% endif %}</div>
+    {% if k.response_rate_delta is None %}
+      <span class="m3-chip-up m3-chip-muted">—</span>
+    {% elif k.response_rate_delta >= 0 %}
+      <span class="m3-chip-up">&#9650; {{ k.response_rate_delta|floatformat:"-1" }} pts</span>
+    {% else %}
+      <span class="m3-chip-down">&#9660; {{ k.response_rate_delta|floatformat:"-1" }} pts</span>
+    {% endif %}
+  </div>
+  <div class="m3-card m3-kpi">
+    <div class="lbl">Offers</div>
+    <div class="v">{{ k.offers }}</div>
+    {% if k.next_decision_days is None %}
+      <span class="m3-chip-up m3-chip-muted">—</span>
+    {% else %}
+      <span class="m3-chip-down">Decision in {{ k.next_decision_days }} day{{ k.next_decision_days|pluralize }}</span>
+    {% endif %}
+  </div>
+</section>
+{% endwith %}
+
+<section class="m3-row m3-charts">
+  <div class="m3-card elevated">
+    <h2 class="m3-h">Applications per week</h2>
+    <div class="m3-chart-box"><canvas id="chart-weekly" role="img" aria-label="Applications and responses per week"></canvas></div>
+    <div class="m3-empty d-none" data-empty-for="chart-weekly">No applications yet</div>
+  </div>
+  <div class="m3-card elevated">
+    <h2 class="m3-h">Pipeline funnel</h2>
+    <div class="m3-chart-box"><canvas id="chart-funnel" role="img" aria-label="Pipeline funnel"></canvas></div>
+    <div class="m3-empty d-none" data-empty-for="chart-funnel">No applications yet</div>
+    <ul class="m3-stage-days">
+      {% for row in funnel_rows %}
+        <li>{{ row.label }}{% for status, days in stage_days.items %}{% if status == row.status %} <span>avg {{ days|floatformat:"-1" }} days</span>{% endif %}{% endfor %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="m3-row m3-charts2">
+  <div class="m3-card elevated">
+    <h2 class="m3-h">Callback rate by source</h2>
+    <div class="m3-chart-box"><canvas id="chart-callback" role="img" aria-label="Callback rate by source"></canvas></div>
+    <div class="m3-empty d-none" data-empty-for="chart-callback">No applications yet</div>
+  </div>
+  <div class="m3-card elevated">
+    <h2 class="m3-h">Where things stand</h2>
+    <div class="m3-chart-box"><canvas id="chart-breakdown" role="img" aria-label="Applications by status"></canvas></div>
+    <div class="m3-empty d-none" data-empty-for="chart-breakdown">No applications yet</div>
+    <ul class="m3-legend" id="breakdown-legend"></ul>
+  </div>
+  <div class="m3-card">
+    <h2 class="m3-h">Today</h2>
+    <div class="m3-list">
+      {% for item in today_items %}
+        <a class="m3-item" href="{{ item.url }}"><span class="dot dot-{{ item.kind }}"></span>{{ item.title }}<span class="r">{{ item.when_label }}</span></a>
+      {% empty %}
+        <div class="m3-empty">Nothing needs attention today</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'vendor/chart.umd.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

@@ -126,3 +126,33 @@
   .m3-hero { grid-template-columns: 1fr; }
   .m3-top { flex-wrap: wrap; }
 }
+
+/* ---- Dashboard ---- */
+.m3-row { display: grid; gap: 16px; margin-bottom: 16px; }
+.m3-kpis { grid-template-columns: repeat(4, 1fr); }
+.m3-charts { grid-template-columns: 2fr 1fr; }
+.m3-charts2 { grid-template-columns: repeat(3, 1fr); }
+.m3-hero .meta a { color: inherit; font-weight: 500; }
+.m3-hero .m3-lwd { font-size: 36px; }
+.m3-bar { height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .08); margin-top: 12px; overflow: hidden; }
+.m3-bar i { display: block; height: 100%; background: var(--m3-tertiary); border-radius: 4px; }
+.m3-chip-muted { background: var(--m3-surface-container); color: var(--m3-on-surface-variant); }
+.m3-h { margin: 0 0 12px; font-size: 16px; font-weight: 500; }
+.m3-chart-box { position: relative; height: 220px; }
+.m3-empty { color: var(--m3-on-surface-variant); font-size: 14px; padding: 12px 0; }
+.m3-stage-days { list-style: none; padding: 0; margin: 8px 0 0; font-size: 12px; color: var(--m3-on-surface-variant); }
+.m3-stage-days span { margin-left: 6px; font-weight: 500; }
+.m3-legend { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--m3-on-surface-variant); }
+.m3-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.m3-list { display: flex; flex-direction: column; gap: 8px; }
+.m3-item { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; color: var(--m3-on-surface); text-decoration: none; }
+.m3-item:hover { background: var(--m3-surface-container); }
+.m3-item .r { margin-left: auto; font-size: 12px; color: var(--m3-on-surface-variant); white-space: nowrap; }
+.m3-item .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+.dot-overdue { background: var(--m3-error); }
+.dot-interview { background: var(--m3-primary); }
+.dot-reminder { background: var(--m3-tertiary); }
+.dot-quiet { background: #7A7C86; }
+@media (max-width: 900px) {
+  .m3-kpis, .m3-charts, .m3-charts2 { grid-template-columns: 1fr; }
+}
