@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if interview %}Edit interview{% else %}Add interview{% endif %}{% endblock %}
+{% block page_title %}{% if interview %}Edit interview{% else %}Add interview{% endif %}{% endblock %}
+{% block page_subtitle %}{{ app.company.name }} · {{ app.role_title }}{% endblock %}
+{% block content %}
+<form method="post" class="m3-card" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="row g-3">
+    {% for field in form %}
+    <div class="{% if field.name == 'notes' or field.name == 'questions' %}col-12{% else %}col-md-6{% endif %}">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+      {{ field }}
+      {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mt-4 d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a class="btn btn-outline-secondary" href="{% url 'application_detail' app.pk %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

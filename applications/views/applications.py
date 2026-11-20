@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from applications.forms import ApplicationForm, QuickAddForm
-from applications.models import Application, Company, StatusChange
+from applications.models import Application, Company, Contact, StatusChange
 from applications.services.applications import change_status, create_application, follow_up_suggestion
 from applications.status import Status
 
@@ -122,16 +122,30 @@ def application_delete(request, pk):
     return redirect("application_list")
 
 
+def _status_label(value):
+    try:
+        return Status(value).label
+    except ValueError:
+        return value
+
+
 def application_detail(request, pk):
     app = get_object_or_404(Application.objects.select_related("company", "resume"), pk=pk)
+    timeline = list(app.status_changes.all())
+    for sc in timeline:
+        sc.from_label = _status_label(sc.from_status) if sc.from_status else ""
+        sc.to_label = _status_label(sc.to_status)
+    linked = list(app.contacts.all())
     ctx = {
         "app": app,
         "chip": CHIP_GROUPS.get(app.status, "neutral"),
         "statuses": Status.choices,
-        "timeline": app.status_changes.all(),
+        "timeline": timeline,
         "interviews": app.interviews.all(),
         "reminders": app.reminders.all(),
-        "contacts": app.contacts.all(),
+        "contacts": linked,
+        "available_contacts": Contact.objects.exclude(pk__in=[c.pk for c in linked]).order_by("name"),
+        "contact_roles": Contact.Role.choices,
         "offer": getattr(app, "offer", None),
     }
     if request.GET.get("follow_up") == "1":

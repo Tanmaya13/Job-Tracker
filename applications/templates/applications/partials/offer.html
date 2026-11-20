@@ -1,2 +1,18 @@
-{# Task 11 fills this section. Read-only summary for now. #}
-{% if offer %}<div>Total CTC: {{ offer.total_ctc }} L</div>{% else %}<div class="text-secondary">No offer recorded.</div>{% endif %}
+{% if offer %}
+<dl class="m3-dl">
+  <dt>Fixed CTC</dt><dd>{% if offer.fixed_ctc is not None %}{{ offer.fixed_ctc }} L{% else %}—{% endif %}</dd>
+  <dt>Variable</dt><dd>{% if offer.variable is not None %}{{ offer.variable }} L{% else %}—{% endif %}</dd>
+  <dt>Joining bonus</dt><dd>{% if offer.joining_bonus is not None %}{{ offer.joining_bonus }} L{% else %}—{% endif %}</dd>
+  <dt>Total CTC</dt><dd>{{ offer.total_ctc }} L</dd>
+  <dt>ESOPs / other</dt><dd>{{ offer.esops_other|default:"—" }}</dd>
+  <dt>Buyout</dt><dd>{{ offer.get_buyout_display|default:"—" }}</dd>
+  <dt>Joining date</dt><dd>{{ offer.joining_date|date:"j M Y"|default:"—" }}</dd>
+  <dt>Location</dt><dd>{{ offer.location|default:"—" }}</dd>
+  <dt>Benefits</dt><dd>{{ offer.benefits_notes|linebreaksbr|default:"—" }}</dd>
+  <dt>Decision deadline</dt><dd>{{ offer.decision_deadline|date:"j M Y"|default:"—" }}</dd>
+</dl>
+<a class="btn btn-outline-secondary btn-sm" href="{% url 'offer_edit' app.pk %}">Edit offer</a>
+{% else %}
+<div class="text-secondary mb-2">No offer recorded.</div>
+<a class="btn btn-primary btn-sm" href="{% url 'offer_edit' app.pk %}">Record offer</a>
+{% endif %}

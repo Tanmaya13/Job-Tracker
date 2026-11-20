@@ -28,7 +28,7 @@
 {% if follow_up %}
 <div class="m3-card mb-3">
   <h2 class="m3-h">Set a follow-up reminder?</h2>
-  <form method="post" action="/reminders/new/" class="row g-2 align-items-end">
+  <form method="post" action="{% url 'reminder_create' %}" class="row g-2 align-items-end">
     {% csrf_token %}
     <input type="hidden" name="application" value="{{ app.pk }}">
     <input type="hidden" name="next" value="{% url 'application_detail' app.pk %}">

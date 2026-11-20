@@ -16,7 +16,7 @@
   <label class="m3-chip-check"><input type="checkbox" name="show_closed" value="1"{% if show_closed %} checked{% endif %} onchange="this.form.submit()"> Show closed</label>
 </form>
 
-<div class="m3-board{% if show_closed %} wide{% endif %}" id="board" data-move-url="{% url 'board_move' %}" data-reminder-url="/reminders/new/">
+<div class="m3-board{% if show_closed %} wide{% endif %}" id="board" data-move-url="{% url 'board_move' %}" data-reminder-url="{% url 'reminder_create' %}">
   {% for col in columns %}
     <section class="m3-col">
       <h2 class="m3-col-h">{{ col.label }} <em class="count">{{ col.apps|length }}</em></h2>

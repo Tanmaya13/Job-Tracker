@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Reminders{% endblock %}
+{% block page_title %}Reminders{% endblock %}
+{% block content %}
+{% for heading, items in groups %}
+<div class="m3-card mb-3">
+  <h2 class="m3-h">{{ heading }}</h2>
+  {% for r in items %}
+  <div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom">
+    <div>
+      <span{% if r.done %} class="text-secondary text-decoration-line-through"{% endif %}>{{ r.title }}</span>
+      <div class="small text-secondary">{{ r.due_at|date:"j M Y, H:i" }}{% if r.application %} · <a href="{% url 'application_detail' r.application.pk %}">{{ r.application.company.name }}</a>{% endif %}</div>
+    </div>
+    <form method="post" action="{% url 'reminder_toggle' r.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary btn-sm">{% if r.done %}Reopen{% else %}Mark done{% endif %}</button>
+    </form>
+  </div>
+  {% empty %}<div class="text-secondary">Nothing here.</div>{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

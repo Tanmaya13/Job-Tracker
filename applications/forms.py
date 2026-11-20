@@ -1,6 +1,6 @@
 from django import forms
 
-from applications.models import Application, Company
+from applications.models import Application, Company, Interview, Offer, Reminder
 from applications.status import Status
 
 
@@ -61,3 +61,59 @@ class ApplicationForm(forms.ModelForm):
 
     def resolved_company(self):
         return Company.find_or_create(self.cleaned_data["company_name"])
+
+
+def _style(form):
+    for field in form.fields.values():
+        if isinstance(field.widget, forms.HiddenInput):
+            continue
+        css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+        field.widget.attrs.setdefault("class", css)
+
+
+class InterviewForm(forms.ModelForm):
+    class Meta:
+        model = Interview
+        exclude = ["application"]
+        widgets = {
+            "scheduled_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "questions": forms.Textarea(attrs={"rows": 3}),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+            "self_rating": forms.NumberInput(attrs={"min": 1, "max": 5}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["scheduled_at"].input_formats = ["%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"]
+        _style(self)
+
+
+class ReminderForm(forms.ModelForm):
+    class Meta:
+        model = Reminder
+        fields = ["application", "title", "due_at"]
+        widgets = {
+            "application": forms.HiddenInput(),
+            "due_at": forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["application"].required = False
+        _style(self)
+
+
+class OfferForm(forms.ModelForm):
+    class Meta:
+        model = Offer
+        exclude = ["application"]
+        widgets = {
+            "joining_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "decision_deadline": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "esops_other": forms.Textarea(attrs={"rows": 3}),
+            "benefits_notes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _style(self)

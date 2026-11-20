@@ -1,2 +1,33 @@
-{# Task 11 fills this section. Read-only list for now. #}
-{% for c in contacts %}<div>{{ c.name }} · {{ c.get_role_display }}</div>{% empty %}<div class="text-secondary">No contacts linked.</div>{% endfor %}
+{% for c in contacts %}
+<div class="d-flex align-items-start justify-content-between gap-2 py-2 border-bottom">
+  <div>
+    <strong>{{ c.name }}</strong> · {{ c.get_role_display }}
+    <div class="small">
+      {% if c.email %}<a href="mailto:{{ c.email }}">{{ c.email }}</a>{% endif %}
+      {% if c.phone %}<a href="tel:{{ c.phone }}" class="ms-2">{{ c.phone }}</a>{% endif %}
+      {% if c.linkedin_url %}<a href="{{ c.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="ms-2">LinkedIn</a>{% endif %}
+    </div>
+  </div>
+  <form method="post" action="{% url 'contact_unlink' app.pk c.pk %}">
+    {% csrf_token %}<button type="submit" class="btn btn-outline-secondary btn-sm">Unlink</button>
+  </form>
+</div>
+{% empty %}<div class="text-secondary">No contacts linked.</div>{% endfor %}
+<form method="post" action="{% url 'contact_link' app.pk %}" class="row g-2 align-items-end mt-2">
+  {% csrf_token %}
+  <div class="col-md-4">
+    <label class="form-label" for="ct-existing">Existing contact</label>
+    <select id="ct-existing" name="contact_id" class="form-select">
+      <option value="">— none —</option>
+      {% for c in available_contacts %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><label class="form-label" for="ct-name">Or new contact</label><input id="ct-name" name="new_name" class="form-control" placeholder="Name"></div>
+  <div class="col-md-3">
+    <label class="form-label" for="ct-role">Role</label>
+    <select id="ct-role" name="new_role" class="form-select">
+      {% for value, label in contact_roles %}<option value="{{ value }}"{% if value == "other" %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Link</button></div>
+</form>
