@@ -69,12 +69,17 @@ def last_activity(app: Application, *, now: datetime | None = None) -> datetime:
     return max(candidates, default=app.created_at)
 
 
-def quiet_applications(*, now: datetime) -> list[Application]:
+def quiet_applications_with_activity(*, now: datetime) -> list[tuple[Application, datetime]]:
+    """Quiet in-progress applications with their last activity, oldest activity first."""
     cutoff = now - timedelta(days=QUIET_DAYS)
-    pairs = []
+    triples = []
     for app in Application.objects.filter(status__in=IN_PROGRESS).select_related("company"):
         activity = last_activity(app, now=now)
         if activity <= cutoff:
-            pairs.append((activity, app.pk, app))
-    pairs.sort(key=lambda p: p[:2])
-    return [p[2] for p in pairs]
+            triples.append((activity, app.pk, app))
+    triples.sort(key=lambda t: t[:2])
+    return [(app, activity) for activity, _, app in triples]
+
+
+def quiet_applications(*, now: datetime) -> list[Application]:
+    return [app for app, _ in quiet_applications_with_activity(now=now)]

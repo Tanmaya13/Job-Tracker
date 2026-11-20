@@ -80,3 +80,17 @@ def test_today_items_order_and_content(owner):
     assert ctx["today_items"][3]["url"] == f"/applications/{app.pk}/"
     assert overdue.pk and due_today.pk
     json.dumps(ctx["chart_data"])  # serialisable
+
+
+def test_quiet_item_shows_day_count(owner):
+    now = timezone.now()
+    make_app("Globex", now=now - timedelta(days=12))
+    ctx = build_dashboard_context(owner, timezone.localdate(), now)
+    assert [i["title"] for i in ctx["today_items"]] == ["Quiet 12 days · Globex"]
+
+
+def test_company_name_is_escaped(client, owner):
+    make_app("<script>x</script>", now=timezone.now() - timedelta(days=12))  # quiet, so listed
+    html = client.get("/").content.decode()
+    assert "<script>x</script>" not in html
+    assert "&lt;script&gt;x&lt;/script&gt;" in html

@@ -1,13 +1,13 @@
 from datetime import date, datetime, timedelta
 
+from django.db.models import Min
 from django.shortcuts import render
 from django.utils import timezone
 from django.utils.formats import date_format
 
-from applications.constants import QUIET_DAYS
 from applications.models import Application, HuntSettings, Interview, Reminder
 from applications.services import metrics
-from applications.services.applications import last_activity, quiet_applications
+from applications.services.applications import quiet_applications_with_activity
 from applications.services.countdown import compute_countdown
 
 INTERVIEW_WINDOW_DAYS = 7
@@ -53,25 +53,25 @@ def _today_items(now: datetime, today: date) -> list[dict]:
             "when_label": when,
             "url": _app_url(i.application),
         })
-    for app in quiet_applications(now=now):
-        days = (now - last_activity(app, now=now)).days
+    for app, activity in quiet_applications_with_activity(now=now):
+        days = (today - timezone.localdate(activity)).days
         items.append({
             "kind": "quiet",
-            "title": f"Quiet {max(days, QUIET_DAYS)} days · {app.company.name}",
+            "title": f"Quiet {days} days · {app.company.name}",
             "when_label": "nudge?",
             "url": _app_url(app),
         })
     return items
 
 
-def _chart_data(apps, today: date) -> dict:
+def _chart_data(apps, today: date, funnel: list[dict]) -> dict:
     weekly = [
         {**w, "week_start": w["week_start"].isoformat()}
         for w in metrics.weekly_applications(apps, today=today)
     ]
     return {
         "weekly": weekly,
-        "funnel": metrics.funnel(apps),
+        "funnel": funnel,
         "callback": metrics.callback_by_source(apps),
         "breakdown": metrics.status_breakdown(apps),
     }
@@ -79,9 +79,12 @@ def _chart_data(apps, today: date) -> dict:
 
 def build_dashboard_context(user, today: date, now: datetime) -> dict:
     apps = Application.objects.all()
-    earliest = min(apps.exclude(date_applied=None).values_list("date_applied", flat=True), default=None)
+    earliest = apps.aggregate(earliest=Min("date_applied"))["earliest"]
     settings_ = HuntSettings.load()
     countdown = compute_countdown(settings_, earliest, today)
+    funnel = metrics.funnel(apps)
+    avg_days = metrics.avg_days_per_stage(apps)
+    funnel_rows = [{**row, "avg_days": avg_days.get(row["status"])} for row in funnel]
     items = _today_items(now, today)
     due = sum(1 for i in items if i["kind"] in ("overdue", "reminder"))
     return {
@@ -89,13 +92,12 @@ def build_dashboard_context(user, today: date, now: datetime) -> dict:
         "hunt_settings": settings_,
         "application_count": apps.count(),
         "kpis": metrics.kpis(now=now),
-        "stage_days": metrics.avg_days_per_stage(apps),
-        "funnel_rows": metrics.funnel(apps),
+        "funnel_rows": funnel_rows,
         "today_items": items,
         "greeting": greeting_for(user, now),
         "today_label": date_format(today, "l, j M Y"),
         "follow_ups_due": due,
-        "chart_data": _chart_data(apps, today),
+        "chart_data": _chart_data(apps, today, funnel),
     }
 
 

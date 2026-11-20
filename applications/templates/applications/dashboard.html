@@ -94,7 +94,7 @@
     <div class="m3-empty d-none" data-empty-for="chart-funnel">No applications yet</div>
     <ul class="m3-stage-days">
       {% for row in funnel_rows %}
-        <li>{{ row.label }}{% for status, days in stage_days.items %}{% if status == row.status %} <span>avg {{ days|floatformat:"-1" }} days</span>{% endif %}{% endfor %}</li>
+        <li>{{ row.label }}{% if row.avg_days is not None %} <span>avg {{ row.avg_days|floatformat:"-1" }} days</span>{% endif %}</li>
       {% endfor %}
     </ul>
   </div>

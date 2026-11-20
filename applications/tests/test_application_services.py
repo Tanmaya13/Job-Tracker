@@ -1,7 +1,8 @@
 import pytest
 from datetime import date
 from applications.services.applications import (
-    change_status, follow_up_suggestion, quiet_applications)
+    change_status, follow_up_suggestion, quiet_applications,
+    quiet_applications_with_activity)
 from applications.tests.factories import make_app, aware
 
 pytestmark = pytest.mark.django_db
@@ -78,3 +79,9 @@ def test_quiet_applications_oldest_activity_first():
     newer = make_app(company="Newer", date_applied=date(2026, 11, 5), now=NOW)
     older = make_app(company="Older", date_applied=date(2026, 10, 1), now=NOW)
     assert quiet_applications(now=NOW) == [older, newer]
+
+
+def test_quiet_applications_with_activity_returns_last_activity():
+    app = make_app(company="Old", date_applied=date(2026, 11, 10), now=NOW)
+    activity = app.status_changes.get().changed_at
+    assert quiet_applications_with_activity(now=NOW) == [(app, activity)]
