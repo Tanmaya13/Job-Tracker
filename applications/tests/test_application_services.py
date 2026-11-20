@@ -54,3 +54,27 @@ def test_moving_wishlist_to_applied_sets_date_applied():
     change_status(app, "applied", now=aware(2026, 11, 22))
     app.refresh_from_db()
     assert app.date_applied == date(2026, 11, 22)
+
+
+def test_quiet_applications_falls_back_to_created_at_without_history():
+    from datetime import timedelta
+    from applications.models import Application, Company
+    app = Application.objects.create(company=Company.find_or_create("Raw"), role_title="Dev")
+    assert not app.status_changes.exists()
+    assert quiet_applications(now=app.created_at + timedelta(days=9)) == []
+    assert quiet_applications(now=app.created_at + timedelta(days=10)) == [app]
+
+
+def test_future_interview_is_not_activity_but_past_one_is():
+    from applications.models import Interview
+    app = make_app(date_applied=date(2026, 11, 1), now=NOW)
+    Interview.objects.create(application=app, round_name="R1", scheduled_at=aware(2026, 11, 25))
+    assert quiet_applications(now=NOW) == [app]
+    Interview.objects.create(application=app, round_name="R0", scheduled_at=aware(2026, 11, 18))
+    assert quiet_applications(now=NOW) == []
+
+
+def test_quiet_applications_oldest_activity_first():
+    newer = make_app(company="Newer", date_applied=date(2026, 11, 5), now=NOW)
+    older = make_app(company="Older", date_applied=date(2026, 10, 1), now=NOW)
+    assert quiet_applications(now=NOW) == [older, newer]

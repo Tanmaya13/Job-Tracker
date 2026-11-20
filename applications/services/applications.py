@@ -66,7 +66,7 @@ def last_activity(app: Application, *, now: datetime | None = None) -> datetime:
     candidates = list(app.status_changes.values_list("changed_at", flat=True))
     candidates += app.interviews.filter(scheduled_at__lte=now).values_list("scheduled_at", flat=True)
     candidates += app.reminders.values_list("created_at", flat=True)
-    return max(candidates)
+    return max(candidates, default=app.created_at)
 
 
 def quiet_applications(*, now: datetime) -> list[Application]:
