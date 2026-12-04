@@ -1,0 +1,259 @@
+<style>
+  .jt * { box-sizing: border-box; }
+  .jt { font-family: Inter, "Segoe UI", Roboto, system-ui, sans-serif; color: #1A1B20; }
+  .jt svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .frame { display: flex; height: 470px; overflow: hidden; border-radius: 10px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- A: Clean SaaS ---------- */
+  .a { background: #F7F8FA; }
+  .a .side { width: 196px; background: #fff; border-right: 1px solid #E6E8EC; padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .a .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; padding: 4px 8px 16px; }
+  .a .logo { width: 26px; height: 26px; border-radius: 7px; background: #3559A8; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .a .nav { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; font-size: 13px; color: #4B5160; }
+  .a .nav.on { background: #EEF2FB; color: #3559A8; font-weight: 600; }
+  .a .nav .ct { margin-left: auto; background: #FDECEC; color: #BA1A1A; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 10px; }
+  .a .user { margin-top: auto; display: flex; align-items: center; gap: 9px; padding: 10px 8px 0; border-top: 1px solid #EEF0F3; font-size: 12px; }
+  .a .av { width: 28px; height: 28px; border-radius: 50%; background: #705574; color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .a .main { flex: 1; padding: 18px 22px; min-width: 0; }
+  .a .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .a h4 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+  .a .sub { font-size: 12px; color: #6B7280; margin-top: 2px; }
+  .a .btn { display: inline-flex; align-items: center; gap: 6px; background: #3559A8; color: #fff; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 7px; }
+  .a .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+  .a .card { background: #fff; border: 1px solid #E6E8EC; border-radius: 10px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .a .lbl { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6B7280; font-weight: 500; }
+  .a .val { font-size: 22px; font-weight: 600; margin-top: 6px; letter-spacing: -0.02em; }
+  .a .chip { font-size: 11px; font-weight: 600; color: #2E7D4F; margin-left: 6px; }
+  .a .two { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+  .a .ch { font-size: 12px; font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .a .bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+  .a .bars div { flex: 1; background: #C9D5F0; border-radius: 4px 4px 0 0; }
+  .a .bars div.hi { background: #3559A8; }
+  .a .row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid #F1F2F4; font-size: 12px; }
+  .a .row:last-child { border: 0; }
+  .a .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .a .muted { color: #6B7280; margin-left: auto; font-size: 11px; }
+
+  /* ---------- B: Refined Material ---------- */
+  .b { background: #F4F3F8; font-family: Roboto, system-ui, sans-serif; }
+  .b .side { width: 84px; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .b .fab { width: 48px; height: 48px; border-radius: 14px; background: #D9E2FF; color: #001945; display: grid; place-items: center; margin-bottom: 8px; }
+  .b .nav { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: #45464F; font-weight: 500; }
+  .b .nav .pill { width: 52px; height: 30px; border-radius: 15px; display: grid; place-items: center; }
+  .b .nav.on .pill { background: #DCE2F9; color: #001945; }
+  .b .main { flex: 1; padding: 18px 20px 18px 4px; min-width: 0; }
+  .b .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .b h4 { margin: 0; font-size: 22px; font-weight: 400; }
+  .b .sub { font-size: 12px; color: #45464F; margin-top: 2px; }
+  .b .av { width: 34px; height: 34px; border-radius: 50%; background: #705574; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 500; }
+  .b .hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .b .hc { border-radius: 20px; padding: 14px 16px; }
+  .b .hc.p { background: #3559A8; color: #fff; }
+  .b .hc.s { background: #FAD8FD; color: #29132D; }
+  .b .hc.t { background: #fff; }
+  .b .hl { font-size: 11px; font-weight: 500; opacity: .85; display: flex; align-items: center; gap: 6px; }
+  .b .hv { font-size: 26px; font-weight: 400; margin-top: 6px; }
+  .b .bar { height: 6px; border-radius: 3px; background: #E8E7EC; margin-top: 8px; overflow: hidden; }
+  .b .bar span { display: block; height: 100%; width: 31%; background: #705574; border-radius: 3px; }
+  .b .two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+  .b .card { background: #fff; border-radius: 20px; padding: 14px 16px; }
+  .b .ch { font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+  .b .bars { display: flex; align-items: flex-end; gap: 9px; height: 130px; }
+  .b .bars div { flex: 1; background: #D9E2FF; border-radius: 8px 8px 4px 4px; }
+  .b .bars div.hi { background: #3559A8; }
+  .b .row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin-bottom: 6px; background: #F4F3F8; border-radius: 12px; font-size: 12px; }
+  .b .ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; }
+  .b .muted { margin-left: auto; color: #45464F; font-size: 11px; }
+
+  /* ---------- C: Data-dense pro (dark sidebar) ---------- */
+  .c { background: #F6F7F9; }
+  .c .side { width: 190px; background: #16203A; color: #C3CBE0; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .c .brand { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; font-size: 14px; padding: 4px 8px 16px; }
+  .c .logo { width: 26px; height: 26px; border-radius: 6px; background: linear-gradient(135deg,#3559A8,#705574); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+  .c .sec { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6F7A99; padding: 10px 10px 4px; }
+  .c .nav { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; font-size: 13px; }
+  .c .nav.on { background: #26335A; color: #fff; }
+  .c .nav .ct { margin-left: auto; background: #BA1A1A; color: #fff; font-size: 10px; font-weight: 600; padding: 0 6px; border-radius: 8px; }
+  .c .user { margin-top: auto; display: flex; align-items: center; gap: 9px; padding: 10px 8px 0; font-size: 12px; color: #fff; }
+  .c .av { width: 28px; height: 28px; border-radius: 50%; background: #705574; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+  .c .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .c .topbar { height: 48px; background: #fff; border-bottom: 1px solid #E5E7EB; display: flex; align-items: center; padding: 0 18px; gap: 10px; }
+  .c .search { flex: 1; max-width: 260px; display: flex; align-items: center; gap: 7px; background: #F3F4F6; border-radius: 6px; padding: 6px 10px; font-size: 12px; color: #9CA3AF; }
+  .c .btn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: #3559A8; color: #fff; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 6px; }
+  .c .body { padding: 14px 18px; }
+  .c h4 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+  .c .strip { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border: 1px solid #E5E7EB; border-radius: 8px; margin-bottom: 12px; }
+  .c .st { padding: 10px 14px; border-right: 1px solid #E5E7EB; }
+  .c .st:last-child { border: 0; }
+  .c .lbl { font-size: 11px; color: #6B7280; }
+  .c .val { font-size: 20px; font-weight: 600; margin-top: 3px; display: flex; align-items: baseline; gap: 6px; }
+  .c .chip { font-size: 10px; font-weight: 600; color: #2E7D4F; background: #E3F5EA; padding: 1px 5px; border-radius: 4px; }
+  .c .two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+  .c .card { background: #fff; border: 1px solid #E5E7EB; border-radius: 8px; }
+  .c .ch { font-size: 12px; font-weight: 600; padding: 9px 12px; border-bottom: 1px solid #F0F1F3; }
+  .c .bars { display: flex; align-items: flex-end; gap: 7px; height: 120px; padding: 12px; }
+  .c .bars div { flex: 1; background: #3559A8; opacity: .3; border-radius: 2px; }
+  .c .bars div.hi { opacity: 1; }
+  .c table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .c td { padding: 7px 12px; border-bottom: 1px solid #F3F4F6; }
+  .c .tag { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-offer" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.73 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.73-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3 15.4H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.73 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4s1-1 4-1 5 2 8 2 4-1 4-1v11s-1 1-4 1-5-2-8-2-4 1-4 1"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7z"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+</svg>
+
+<h2>Which overall look feels most professional to you?</h2>
+<p class="subtitle">Same colours as today (blue #3559A8, mauve #705574). What changes: cards, spacing, icons, and how your account shows. Desktop dashboard shown; each has a matching phone layout. Click one, or tell me what you like from each.</p>
+
+<div class="options jt">
+
+  <!-- A -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content" style="width:100%">
+      <h3>Clean SaaS: white cards, thin borders, labelled sidebar</h3>
+      <p>The look of Linear, Stripe or Notion. Calm and tidy, mostly white, line icons, your account at the bottom of the sidebar.</p>
+      <div class="frame a" style="margin-top:10px">
+        <div class="side">
+          <div class="brand"><div class="logo">JT</div>Jobs Tracker</div>
+          <div class="nav on"><svg class="i"><use href="#i-home"/></svg>Dashboard</div>
+          <div class="nav"><svg class="i"><use href="#i-board"/></svg>Board</div>
+          <div class="nav"><svg class="i"><use href="#i-list"/></svg>Applications</div>
+          <div class="nav"><svg class="i"><use href="#i-users"/></svg>Contacts</div>
+          <div class="nav"><svg class="i"><use href="#i-offer"/></svg>Offers</div>
+          <div class="nav"><svg class="i"><use href="#i-bell"/></svg>Reminders<span class="ct">3</span></div>
+          <div class="nav"><svg class="i"><use href="#i-cog"/></svg>Settings</div>
+          <div class="user"><div class="av">TN</div><div><div style="font-weight:600">Tanmaya</div><div style="color:#6B7280;font-size:11px">Free plan</div></div></div>
+        </div>
+        <div class="main">
+          <div class="top">
+            <div><h4>Good morning, Tanmaya</h4><div class="sub">Thursday, 3 December · 3 follow-ups due</div></div>
+            <div class="btn"><svg class="i" style="width:14px;height:14px"><use href="#i-plus"/></svg>New application</div>
+          </div>
+          <div class="grid">
+            <div class="card"><div class="lbl"><svg class="i" style="width:13px;height:13px"><use href="#i-flag"/></svg>Days since job hunt</div><div class="val num">42</div></div>
+            <div class="card"><div class="lbl"><svg class="i" style="width:13px;height:13px"><use href="#i-cal"/></svg>Last working day</div><div class="val num" style="font-size:18px;padding-top:3px">28 Feb 2027</div></div>
+            <div class="card"><div class="lbl"><svg class="i" style="width:13px;height:13px"><use href="#i-clock"/></svg>Notice remaining</div><div class="val num">62<span style="font-size:12px;color:#6B7280;font-weight:500"> / 90 days</span></div></div>
+            <div class="card"><div class="lbl"><svg class="i" style="width:13px;height:13px"><use href="#i-send"/></svg>Response rate</div><div class="val num">38%<span class="chip">+4 pts</span></div></div>
+          </div>
+          <div class="two">
+            <div class="card"><div class="ch">Applications per week<span style="color:#6B7280;font-weight:500">Last 8 weeks</span></div>
+              <div class="bars"><div style="height:30%"></div><div style="height:45%"></div><div style="height:38%"></div><div style="height:62%"></div><div style="height:55%"></div><div style="height:78%"></div><div style="height:66%"></div><div class="hi" style="height:90%"></div></div></div>
+            <div class="card"><div class="ch">Today</div>
+              <div class="row"><span class="dot" style="background:#BA1A1A"></span>Follow up · Razorpay<span class="muted">Overdue 2d</span></div>
+              <div class="row"><span class="dot" style="background:#3559A8"></span>Technical · Swiggy<span class="muted">2:30 PM</span></div>
+              <div class="row"><span class="dot" style="background:#705574"></span>HR round · Zoho<span class="muted">Fri</span></div>
+              <div class="row"><span class="dot" style="background:#9CA3AF"></span>Quiet 12 days · Atlassian<span class="muted">Nudge</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content" style="width:100%">
+      <h3>Refined Material 3: tinted surfaces, rounded cards, coloured hero</h3>
+      <p>Closest to today, done properly: Google-app look (Gmail, Google Pay), soft tinted backgrounds, no borders, bolder countdown cards.</p>
+      <div class="frame b" style="margin-top:10px">
+        <div class="side">
+          <div class="fab"><svg class="i" style="width:20px;height:20px"><use href="#i-plus"/></svg></div>
+          <div class="nav on"><div class="pill"><svg class="i"><use href="#i-home"/></svg></div>Home</div>
+          <div class="nav"><div class="pill"><svg class="i"><use href="#i-board"/></svg></div>Board</div>
+          <div class="nav"><div class="pill"><svg class="i"><use href="#i-list"/></svg></div>List</div>
+          <div class="nav"><div class="pill"><svg class="i"><use href="#i-users"/></svg></div>Contacts</div>
+          <div class="nav"><div class="pill"><svg class="i"><use href="#i-offer"/></svg></div>Offers</div>
+          <div class="nav"><div class="pill"><svg class="i"><use href="#i-bell"/></svg></div>Reminders</div>
+        </div>
+        <div class="main">
+          <div class="top">
+            <div><h4>Good morning, Tanmaya</h4><div class="sub">Thursday, 3 December · 3 follow-ups due</div></div>
+            <div class="av">TN</div>
+          </div>
+          <div class="hero">
+            <div class="hc p"><div class="hl"><svg class="i" style="width:13px;height:13px"><use href="#i-flag"/></svg>Days since job hunt</div><div class="hv num">42 days</div></div>
+            <div class="hc s"><div class="hl"><svg class="i" style="width:13px;height:13px"><use href="#i-cal"/></svg>Last working day</div><div class="hv num" style="font-size:22px;padding-top:3px">28 Feb 2027</div></div>
+            <div class="hc t"><div class="hl"><svg class="i" style="width:13px;height:13px"><use href="#i-clock"/></svg>Notice remaining</div><div class="hv num">62 <span style="font-size:13px">of 90</span></div><div class="bar"><span></span></div></div>
+          </div>
+          <div class="two">
+            <div class="card"><div class="ch">Applications per week</div>
+              <div class="bars"><div style="height:30%"></div><div style="height:45%"></div><div style="height:38%"></div><div style="height:62%"></div><div style="height:55%"></div><div style="height:78%"></div><div style="height:66%"></div><div class="hi" style="height:90%"></div></div></div>
+            <div class="card"><div class="ch">Today</div>
+              <div class="row"><div class="ic" style="background:#FFDAD6;color:#BA1A1A"><svg class="i" style="width:13px;height:13px"><use href="#i-bell"/></svg></div>Razorpay follow-up<span class="muted">2d late</span></div>
+              <div class="row"><div class="ic" style="background:#D9E2FF;color:#3559A8"><svg class="i" style="width:13px;height:13px"><use href="#i-video"/></svg></div>Swiggy technical<span class="muted">2:30 PM</span></div>
+              <div class="row"><div class="ic" style="background:#FAD8FD;color:#705574"><svg class="i" style="width:13px;height:13px"><use href="#i-users"/></svg></div>Zoho HR round<span class="muted">Fri</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content" style="width:100%">
+      <h3>Pro dashboard: dark sidebar, top search bar, dense data</h3>
+      <p>The look of Jira, HubSpot or an admin console. Fits more on screen, strong contrast, global search always visible.</p>
+      <div class="frame c" style="margin-top:10px">
+        <div class="side">
+          <div class="brand"><div class="logo">JT</div>Jobs Tracker</div>
+          <div class="sec">Track</div>
+          <div class="nav on"><svg class="i"><use href="#i-home"/></svg>Dashboard</div>
+          <div class="nav"><svg class="i"><use href="#i-board"/></svg>Board</div>
+          <div class="nav"><svg class="i"><use href="#i-list"/></svg>Applications</div>
+          <div class="sec">People &amp; offers</div>
+          <div class="nav"><svg class="i"><use href="#i-users"/></svg>Contacts</div>
+          <div class="nav"><svg class="i"><use href="#i-offer"/></svg>Offers</div>
+          <div class="nav"><svg class="i"><use href="#i-bell"/></svg>Reminders<span class="ct">3</span></div>
+          <div class="user"><div class="av">TN</div>Tanmaya</div>
+        </div>
+        <div class="main">
+          <div class="topbar">
+            <div class="search"><svg class="i" style="width:13px;height:13px"><use href="#i-search"/></svg>Search companies, roles…</div>
+            <div class="btn"><svg class="i" style="width:13px;height:13px"><use href="#i-plus"/></svg>New</div>
+          </div>
+          <div class="body">
+            <h4>Dashboard</h4>
+            <div class="strip">
+              <div class="st"><div class="lbl">Days since hunt</div><div class="val num">42</div></div>
+              <div class="st"><div class="lbl">Notice remaining</div><div class="val num">62<span style="font-size:11px;color:#6B7280;font-weight:500">/90 d</span></div></div>
+              <div class="st"><div class="lbl">Active</div><div class="val num">18<span class="chip">+5</span></div></div>
+              <div class="st"><div class="lbl">Response rate</div><div class="val num">38%<span class="chip">+4</span></div></div>
+            </div>
+            <div class="two">
+              <div class="card"><div class="ch">Applications per week</div>
+                <div class="bars"><div style="height:30%"></div><div style="height:45%"></div><div style="height:38%"></div><div style="height:62%"></div><div style="height:55%"></div><div style="height:78%"></div><div style="height:66%"></div><div class="hi" style="height:90%"></div></div></div>
+              <div class="card"><div class="ch">Today</div>
+                <table>
+                  <tr><td>Razorpay</td><td>Follow up</td><td><span class="tag" style="background:#FDECEC;color:#BA1A1A">Overdue</span></td></tr>
+                  <tr><td>Swiggy</td><td>Technical</td><td><span class="tag" style="background:#EEF2FB;color:#3559A8">2:30 PM</span></td></tr>
+                  <tr><td>Zoho</td><td>HR round</td><td><span class="tag" style="background:#F6EEF7;color:#705574">Fri</span></td></tr>
+                  <tr><td>Atlassian</td><td>Quiet 12d</td><td><span class="tag" style="background:#F3F4F6;color:#4B5160">Nudge</span></td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -5,3 +5,10 @@ __pycache__/
 *.pyc
 .superpowers/
 .pytest_cache/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/.data/
+backend/staticfiles/
+.idea/

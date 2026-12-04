@@ -1,17 +1,20 @@
 # Jobs Tracker — Application Overview
 
-> Version 1. This document describes the finished application and has been
-> checked against the build.
+> Version 2. A multi-user JSON API (`backend/`) with a React app (`frontend/`)
+> on top: board, dashboard, drag and drop and charts.
 
 ## 1. About
 
-Jobs Tracker is a private, single-user web application for managing a job
+Jobs Tracker is a private, invite-only web application for managing a job
 switch. It keeps every job application in one place, shows where each one
 stands, reminds you to follow up, and counts down your job hunt, from the day
 you started looking to your last working day.
 
-It runs locally on your own computer. Your application data is never sent to
-any outside service. The only internet traffic is the Google sign-in.
+Several people can use one installation. The owner invites each person by email;
+everyone sees only their own applications, contacts, reminders and resumes.
+Nobody, not even the owner, can see another person's job data. Your data is
+never sent to any outside service. The only internet traffic is sign-in (Google)
+and the emails the app sends (invites, verification, password reset).
 
 ### Who it is for
 A software developer who is actively applying to companies and wants to:
@@ -23,22 +26,31 @@ A software developer who is actively applying to companies and wants to:
 
 ### Design principles
 - **Fast to use:** an application can be added with just a company and a role.
-- **Never lose data:** a one-click backup includes your uploaded resumes.
-- **Private:** everything stays on your machine, only your Google account can
-  sign in, and the app can't be reached from other computers on the network.
-- **Clean, professional look:** the styling follows Google's Material 3 design
-  language.
+- **Never lose data:** each user can download all their own data, and the owner
+  can back up the whole site.
+- **Private:** invite-only sign-in, and every user's data is separate.
+- **One JSON API:** the web app and anything else talk to the same documented
+  API (`/api/docs` in development).
 
 ---
 
 ## 2. Features
 
-### 2.1 Sign-in with Google
-- One "Sign in with Google" button. There are no passwords to remember.
-- Only the Gmail address(es) you list in the settings file can sign in, and
-  Google must report that address as verified. Any other Google account is
-  turned away with an "Access denied" page.
+### 2.1 Accounts and sign-in
+- **Invite-only.** The owner (and any admin) invites people by email. Only an
+  invited address can sign up, either with Google or with email and password.
+  Anyone else is turned away.
+- **Two ways in:** "Sign in with Google", or email and password (email
+  verification and password reset are included). An existing account with the
+  same email is found automatically, so the same person is not duplicated.
+- **Admins:** the addresses in `JOBTRACKER_ADMIN_EMAILS` (the old name
+  `JOBTRACKER_ALLOWED_EMAILS` still works) need no invite and become staff.
+  Staff can invite people and deactivate users. A deactivated user is signed
+  out at once. Staff get no access to other users' job data.
 - You stay signed in for 30 days.
+- **Download my data:** every user can download a zip of their own records and
+  resumes. It is a personal copy; restoring a single user from it is not built.
+- **Delete my account:** a user can delete their account and all their data.
 - A fallback administrator login (`/admin/`) exists in case Google is
   unreachable. Create it with `python manage.py createsuperuser` using a
   different email or username from your Google account (see the README).
@@ -165,18 +177,14 @@ Everything about one application in one place:
   as "Backend v3", then choose which version you sent with each application.
   Click a resume's name to download it; the link needs you to be signed in and
   the file arrives as an attachment.
-- **Download backup** button.
 
-### 2.12 Backup and restore
-- **Download backup** produces one zip file containing all your data plus your
-  uploaded resumes.
-- **Restore** with `python manage.py restore_backup <file.zip>` into a fresh,
-  empty installation. It refuses to run over existing data, so nothing is ever
-  merged or duplicated. The settings row the app creates automatically does not
-  count as data and is replaced by the backup's.
-- Restore only accepts this app's own data. It refuses a backup that contains
-  rows from anywhere else, files with unsafe paths (absolute paths or `..`),
-  and duplicate files, and it writes nothing if any check fails.
+### 2.12 Data safety
+- **Per user:** "Download my data" gives one zip with that user's records and
+  resumes.
+- **Whole site (owner):** `python manage.py backup_site <folder>` makes a dated
+  copy of the database and all uploaded files and keeps the newest 14. To
+  restore, stop the app and copy a backup's files back (see
+  `deployment.md`). Restoring a single user is not supported.
 
 ---
 
@@ -195,11 +203,11 @@ Everything about one application in one place:
 
 ---
 
-## 4. What it does not do (version 1)
+## 4. What it does not do (version 2)
 - Auto-fill an application from a job-posting link
-- Run on a phone or sync across devices
-- Send email or push notifications
-- Support multiple users
+- Sync offline (the installable web app only keeps its page shell for a dropped connection; data always comes from the server)
+- Send reminder emails or push notifications (account emails only)
+- Restore a single user's data from their download
 - Connect to LinkedIn, Naukri, calendars or email
 
 ---
@@ -208,18 +216,25 @@ Everything about one application in one place:
 
 | Part | Choice |
 |---|---|
-| Backend | Python 3.11, Django 5.2 |
+| Backend | Python 3.11, Django 5.2, Django REST framework |
+| API documentation | drf-spectacular (Swagger page at `/api/docs` in development) |
 | Database | SQLite (a single file) |
-| Sign-in | django-allauth with Google |
-| Front end | Django templates, HTML, CSS, JavaScript |
-| UI framework | Bootstrap 5.3 with a custom Material 3 theme |
-| Charts | Chart.js |
-| Drag-and-drop | SortableJS |
-| Fonts | Roboto / Roboto Flex |
-| Tests | pytest, pytest-django |
+| Sign-in | django-allauth (headless): Google and email with password |
+| Web server | Gunicorn (`backend/gunicorn.conf.py`) |
+| Front end | React, TypeScript and Vite (`frontend/`); the built app is served by Django through WhiteNoise and can be installed as a web app |
+| Tests | pytest and pytest-django (backend), Vitest (frontend), Playwright (end to end) |
 
-All styles, scripts and fonts are stored inside the project, so no page loads
-anything from the internet.
+### API conventions
+- Everything is under `/api/v1/`, with no trailing slash. Lists are
+  `POST <resource>/list` (filters, sorting and paging in the body), create is
+  `POST <resource>`, and one record is `GET`, `PUT` or `DELETE <resource>/<id>`.
+- Replies are JSON: `{"message"}` for actions, `{"message", "data"}` for create
+  and update, `{"count", "results"}` for lists, and `{"message", "error"}` with
+  status 400 for a refused request. Not signed in is 403; another user's record
+  answers 404.
+- Resources: application, company, contact, reminder, interview, offer, resume,
+  hunt-settings, dashboard, search, board; plus invite, user and account
+  (export, delete) for accounts, and `me`.
 
 ### Where your data lives
 Your data is kept in the `data/` folder inside the project: the database plus
@@ -232,12 +247,19 @@ personal cloud folder, set `JOBTRACKER_DATA_DIR` in the `.env` file.
 
 1. Create a Python environment and install the packages:
    `py -3.11 -m venv .venv`, `.venv\Scripts\activate`,
-   `pip install -r requirements.txt`
-2. Copy `.env.example` to `.env`, then fill in your Gmail address and the
-   Google sign-in keys (see `documentation/google-oauth-setup.md`).
-3. Set up the database: `python manage.py migrate`
-4. Start the app: `python manage.py runserver`
-5. Open **http://127.0.0.1:8000/** and sign in with Google.
+   `pip install -r backend\requirements.txt`
+2. Copy `backend\.env.example` to `.env` in the project folder. Set
+   `DJANGO_SECRET_KEY`, add `DEBUG=True` for local development, put your email
+   in `JOBTRACKER_ADMIN_EMAILS`, and add the Google keys (see
+   `documentation/google-oauth-setup.md`).
+3. From `backend/`, in this order: `python manage.py migrate`, then
+   `python manage.py assign_owner <your email>` (gives your version 1 data to
+   your account), then `python manage.py runserver`.
+4. In a second terminal, from `frontend/`: `npm install`, then `npm run dev`.
+   Open **http://127.0.0.1:5173**, sign in, and invite other people. (The API
+   documentation is at **http://127.0.0.1:8000/api/docs** when `DEBUG=True`.)
+   After `npm run build`, Django also serves the built app at
+   **http://127.0.0.1:8000**.
 
 Use `127.0.0.1` rather than `localhost`, because Google sign-in is registered
 for that exact address. Never start the server on `0.0.0.0`, which would
@@ -250,7 +272,8 @@ expose it to your network.
 | File | Contents |
 |---|---|
 | `application-overview.md` | This document: what the app is, its features and how it calculates its numbers |
-| `google-oauth-setup.md` | One-time Google Cloud setup for sign-in (written during the build) |
+| `google-oauth-setup.md` | One-time Google Cloud setup for sign-in |
+| `deployment.md` | Settings, first-run order, hosting steps, nightly backup and restore |
 
 Design and build records are kept separately in `docs/superpowers/` (the
 approved design, the mockups and the build plan).

@@ -1,0 +1,67 @@
+// Direction C tokens. Bootstrap variables must be set before Bootstrap is imported.
+@import "bootstrap/scss/functions";
+
+$primary: #3559a8;
+$danger: #ba1a1a;
+$success: #2e7d4f;
+$tertiary: #705574;
+$body-bg: #f6f7f9;
+$body-color: #1a1b20;
+$border-color: #e5e7eb;
+$font-family-sans-serif: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-size-base: 0.875rem;
+$border-radius: 0.375rem;
+$card-border-radius: 0.5rem;
+
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+
+// Add tertiary as an extra theme colour (gives .btn-tertiary and .text-bg-tertiary only; use var(--bs-tertiary) elsewhere).
+$theme-colors: map-merge($theme-colors, ("tertiary": $tertiary));
+
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/images";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/tables";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/dropdown";
+@import "bootstrap/scss/button-group";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/navbar";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/accordion";
+@import "bootstrap/scss/breadcrumb";
+@import "bootstrap/scss/pagination";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/progress";
+@import "bootstrap/scss/list-group";
+@import "bootstrap/scss/close";
+@import "bootstrap/scss/toasts";
+@import "bootstrap/scss/modal";
+@import "bootstrap/scss/tooltip";
+@import "bootstrap/scss/popover";
+@import "bootstrap/scss/carousel";
+@import "bootstrap/scss/spinners";
+@import "bootstrap/scss/offcanvas";
+@import "bootstrap/scss/placeholders";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
+
+:root {
+  --jt-sidebar: #16203a;
+  --jt-sidebar-active: #26335a;
+  --jt-sidebar-text: #c3cbe0;
+  --jt-section: #6f7a99;
+  --jt-muted: #6b7280;
+  --jt-chip-up-bg: #e3f5ea;
+  --jt-chip-up: #2e7d4f;
+}
