@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 
-from decouple import Csv, config
+from decouple import Choices, Csv, config
 
 from applications.constants import SESSION_DAYS
 
@@ -94,11 +94,14 @@ WSGI_APPLICATION = 'jobtracker.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# WAL is best on a normal disk. Use DELETE where the disk is network storage (PythonAnywhere).
+SQLITE_JOURNAL_MODE = config("SQLITE_JOURNAL_MODE", default="WAL", cast=Choices(["WAL", "DELETE"]))
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': DATA_DIR / "jobtracker.sqlite3",
-        'OPTIONS': {'init_command': 'PRAGMA journal_mode=WAL;'},
+        'OPTIONS': {'init_command': f'PRAGMA journal_mode={SQLITE_JOURNAL_MODE};'},
     }
 }
 

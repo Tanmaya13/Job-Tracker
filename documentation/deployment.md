@@ -1,7 +1,8 @@
 # Deployment notes
 
 Jobs Tracker is ready to deploy but is not deployed yet. This page lists what a
-future host needs. It does not pick a host.
+future host needs. It does not pick a host. For the free PythonAnywhere plan,
+follow [deploy-pythonanywhere.md](deploy-pythonanywhere.md) instead.
 
 ## Settings (environment variables)
 Set these in `.env` or in the host's environment. Anything not listed keeps its
@@ -13,6 +14,7 @@ default. Only `DJANGO_SECRET_KEY` is required.
 | `DEBUG` | `True` only for local development. Turns on `/api/docs` and prints emails to the console. | `False` |
 | `ALLOWED_HOSTS` | Comma-separated host names the app answers to | `127.0.0.1,localhost` |
 | `JOBTRACKER_DATA_DIR` | Folder for the database and uploads. Point it at the host's persistent disk. | `<repo root>/data` |
+| `SQLITE_JOURNAL_MODE` | `WAL` or `DELETE`. Use `DELETE` when the data folder is on network storage. | `WAL` |
 | `JOBTRACKER_ADMIN_EMAILS` | Admins: no invite needed, they become staff and manage invites. The old name `JOBTRACKER_ALLOWED_EMAILS` is still honoured when this is blank. | blank |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in keys | blank |
 | `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP mail for invites, email verification and password reset | blank / 587 / True |

@@ -63,6 +63,8 @@ is fine.
 ## Putting it on a host later
 See [documentation/deployment.md](documentation/deployment.md): environment
 variables, HTTPS, Google redirect URIs, email, Gunicorn and nightly backups.
+For a free host, follow
+[documentation/deploy-pythonanywhere.md](documentation/deploy-pythonanywhere.md).
 
 ## Tests
 - Backend, from the `backend` folder: `python -m pytest -q`
